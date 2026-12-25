@@ -14,9 +14,8 @@ const initialTasks: Task[] = [
   { id: 3, title: "Record the tutorial", completed: false },
 ];
 
-export function useTodos() {
+export function useTodos(filter: Filter, setFilter: (filter: Filter) => void) {
   const [tasks, setTasks] = useState(initialTasks);
-  const [filter, setFilter] = useState<Filter>("all");
   const nextTaskId = useRef(4);
 
   const completedCount = tasks.filter((task) => task.completed).length;

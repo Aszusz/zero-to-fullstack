@@ -1,10 +1,11 @@
-import { TodoForm } from "./components/todos/TodoForm";
-import { TodoItem } from "./components/todos/TodoItem";
-import { ProgressBar } from "./components/ui/ProgressBar";
-import { SegmentedControl } from "./components/ui/SegmentedControl";
-import { useTheme } from "./hooks/useTheme";
-import { useTodos } from "./hooks/useTodos";
-import type { Filter } from "./hooks/useTodos";
+import { useNavigate, useSearch } from "@tanstack/react-router";
+import { ProgressBar } from "../ui/ProgressBar";
+import { SegmentedControl } from "../ui/SegmentedControl";
+import { useTheme } from "../../hooks/useTheme";
+import { useTodos } from "../../hooks/useTodos";
+import type { Filter } from "../../hooks/useTodos";
+import { TodoForm } from "./TodoForm";
+import { TodoItem } from "./TodoItem";
 
 const filters: { value: Filter; label: string }[] = [
   { value: "all", label: "All" },
@@ -12,17 +13,18 @@ const filters: { value: Filter; label: string }[] = [
   { value: "done", label: "Done" },
 ];
 
-function App() {
-  const {
-    tasks,
+export function TodosPage() {
+  const { filter } = useSearch({ from: "/todos" });
+  const navigate = useNavigate({ from: "/todos" });
+  const setFilter = (nextFilter: Filter) => {
+    void navigate({
+      search: (previous) => ({ ...previous, filter: nextFilter }),
+    });
+  };
+  const { tasks, completedCount, visibleTasks, addTask, toggleTask, removeTask } = useTodos(
     filter,
     setFilter,
-    completedCount,
-    visibleTasks,
-    addTask,
-    toggleTask,
-    removeTask,
-  } = useTodos();
+  );
   useTheme();
 
   return (
@@ -74,5 +76,3 @@ function App() {
     </main>
   );
 }
-
-export default App;
