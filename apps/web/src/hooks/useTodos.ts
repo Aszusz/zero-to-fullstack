@@ -1,23 +1,37 @@
-import { useRef, useState } from "react";
-
-export type Task = {
-  id: number;
-  title: string;
-  completed: boolean;
-};
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import type { Todo } from "@zero-to-fullstack/contracts";
+import { orpc } from "../lib/orpc";
 
 export type Filter = "all" | "active" | "done";
 
-const initialTasks: Task[] = [
-  { id: 1, title: "Design the dashboard", completed: true },
-  { id: 2, title: "Write unit tests", completed: false },
-  { id: 3, title: "Record the tutorial", completed: false },
-];
+type UseTodosResult = {
+  tasks: Todo[];
+  filter: Filter;
+  setFilter: (filter: Filter) => void;
+  completedCount: number;
+  visibleTasks: Todo[];
+  addTask: (title: string) => void;
+  toggleTask: (id: string) => void;
+  removeTask: (id: string) => void;
+  isLoading: boolean;
+  loadError: Error | null;
+  mutationError: Error | null;
+  retry: () => void;
+};
 
-export function useTodos(filter: Filter, setFilter: (filter: Filter) => void) {
-  const [tasks, setTasks] = useState(initialTasks);
-  const nextTaskId = useRef(4);
+export function useTodos(filter: Filter, setFilter: (filter: Filter) => void): UseTodosResult {
+  const queryClient = useQueryClient();
+  const todosQuery = useQuery(orpc.list.queryOptions({ input: {} }));
 
+  function invalidateTodos() {
+    return queryClient.invalidateQueries({ queryKey: orpc.list.key() });
+  }
+
+  const createTodo = useMutation(orpc.create.mutationOptions({ onSuccess: invalidateTodos }));
+  const updateTodo = useMutation(orpc.update.mutationOptions({ onSuccess: invalidateTodos }));
+  const deleteTodo = useMutation(orpc.remove.mutationOptions({ onSuccess: invalidateTodos }));
+
+  const tasks = todosQuery.data ?? [];
   const completedCount = tasks.filter((task) => task.completed).length;
   const visibleTasks = tasks.filter((task) => {
     if (filter === "active") return !task.completed;
@@ -26,24 +40,22 @@ export function useTodos(filter: Filter, setFilter: (filter: Filter) => void) {
   });
 
   function addTask(title: string) {
-    const trimmedTitle = title.trim();
-    if (!trimmedTitle) return;
+    const text = title.trim();
+    if (!text) return;
 
-    setTasks((currentTasks) => [
-      ...currentTasks,
-      { id: nextTaskId.current++, title: trimmedTitle, completed: false },
-    ]);
+    createTodo.mutate({ text });
     if (filter === "done") setFilter("active");
   }
 
-  function toggleTask(id: number) {
-    setTasks((currentTasks) =>
-      currentTasks.map((task) => (task.id === id ? { ...task, completed: !task.completed } : task)),
-    );
+  function toggleTask(id: string) {
+    const task = tasks.find((candidate) => candidate.id === id);
+    if (!task) return;
+
+    updateTodo.mutate({ id, completed: !task.completed });
   }
 
-  function removeTask(id: number) {
-    setTasks((currentTasks) => currentTasks.filter((task) => task.id !== id));
+  function removeTask(id: string) {
+    deleteTodo.mutate({ id });
   }
 
   return {
@@ -55,5 +67,11 @@ export function useTodos(filter: Filter, setFilter: (filter: Filter) => void) {
     addTask,
     toggleTask,
     removeTask,
+    isLoading: todosQuery.isPending,
+    loadError: todosQuery.error,
+    mutationError: createTodo.error ?? updateTodo.error ?? deleteTodo.error,
+    retry: () => {
+      void todosQuery.refetch();
+    },
   };
 }

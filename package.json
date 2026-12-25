@@ -7,7 +7,7 @@
   ],
   "type": "module",
   "scripts": {
-    "dev": "vp dev",
+    "dev": "bun run --filter './apps/*' --parallel dev",
     "build": "vp run --filter ./apps/web build",
     "check": "vp check",
     "format": "vp fmt",

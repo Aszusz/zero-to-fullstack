@@ -1,5 +1,6 @@
 import { RPCHandler } from "@orpc/server/fetch";
 import { Hono } from "hono";
+import { cors } from "hono/cors";
 import { todosRouter } from "./todos";
 
 const app = new Hono();
@@ -7,6 +8,7 @@ const rpcHandler = new RPCHandler(todosRouter);
 
 app.get("/health", (c) => c.json({ status: "ok" }));
 
+app.use("/rpc/*", cors());
 app.use("/rpc/*", async (c, next) => {
   const { matched, response } = await rpcHandler.handle(c.req.raw, {
     prefix: "/rpc",

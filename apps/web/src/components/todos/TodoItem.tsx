@@ -1,9 +1,9 @@
 import { Button } from "../ui/Button";
 import { Checkbox } from "../ui/Checkbox";
-import type { Task } from "../../hooks/useTodos";
+import type { Todo } from "@zero-to-fullstack/contracts";
 
 type TodoItemProps = {
-  task: Task;
+  task: Todo;
   onToggle: () => void;
   onRemove: () => void;
 };
@@ -12,7 +12,7 @@ function TodoItem({ task, onToggle, onRemove }: TodoItemProps) {
   return (
     <li className="flex min-h-13.5 items-center gap-3 rounded-box border border-base-300 bg-base-100 px-4 py-1">
       <Checkbox
-        aria-label={`${task.completed ? "Mark as active" : "Mark as done"}: ${task.title}`}
+        aria-label={`${task.completed ? "Mark as active" : "Mark as done"}: ${task.text}`}
         checked={task.completed}
         onChange={onToggle}
       />
@@ -21,10 +21,10 @@ function TodoItem({ task, onToggle, onRemove }: TodoItemProps) {
           task.completed ? "text-secondary line-through" : "text-base-content"
         }`}
       >
-        {task.title}
+        {task.text}
       </span>
       <Button
-        aria-label={`Remove ${task.title}`}
+        aria-label={`Remove ${task.text}`}
         className="grid size-11 shrink-0 place-items-center text-secondary hover:text-error"
         onClick={onRemove}
         variant="ghost"

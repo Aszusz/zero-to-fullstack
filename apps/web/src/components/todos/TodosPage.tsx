@@ -2,6 +2,7 @@ import { useNavigate, useSearch } from "@tanstack/react-router";
 import { ProgressBar } from "../ui/ProgressBar";
 import { SegmentedControl } from "../ui/SegmentedControl";
 import { useTheme } from "../../hooks/useTheme";
+import { Button } from "../ui/Button";
 import { useTodos } from "../../hooks/useTodos";
 import type { Filter } from "../../hooks/useTodos";
 import { TodoForm } from "./TodoForm";
@@ -21,10 +22,18 @@ export function TodosPage() {
       search: (previous) => ({ ...previous, filter: nextFilter }),
     });
   };
-  const { tasks, completedCount, visibleTasks, addTask, toggleTask, removeTask } = useTodos(
-    filter,
-    setFilter,
-  );
+  const {
+    tasks,
+    completedCount,
+    visibleTasks,
+    addTask,
+    toggleTask,
+    removeTask,
+    isLoading,
+    loadError,
+    mutationError,
+    retry,
+  } = useTodos(filter, setFilter);
   useTheme();
 
   return (
@@ -55,7 +64,21 @@ export function TodosPage() {
         />
 
         <ul className="mt-5 space-y-2">
-          {visibleTasks.length > 0 ? (
+          {isLoading ? (
+            <li className="rounded-box border border-base-300 bg-base-100 px-4 py-7 text-center text-sm text-secondary">
+              Loading tasks…
+            </li>
+          ) : loadError ? (
+            <li
+              className="rounded-box border border-error/30 bg-base-100 px-4 py-5 text-center text-sm text-error"
+              role="alert"
+            >
+              <p>Couldn’t load tasks. {loadError.message}</p>
+              <Button className="mt-3" onClick={retry} type="button" variant="ghost">
+                Try again
+              </Button>
+            </li>
+          ) : visibleTasks.length > 0 ? (
             visibleTasks.map((task) => (
               <TodoItem
                 key={task.id}
@@ -72,6 +95,12 @@ export function TodosPage() {
             </li>
           )}
         </ul>
+
+        {mutationError && (
+          <p className="mt-3 text-sm text-error" role="alert">
+            Couldn’t save that change. {mutationError.message}
+          </p>
+        )}
       </div>
     </main>
   );
