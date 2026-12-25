@@ -1,1 +1,47 @@
 @import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Inter Variable", sans-serif;
+
+  --color-base-100: oklch(100% 0 0);
+  --color-base-200: oklch(95.4% 0.0063 255.5);
+  --color-base-300: oklch(92.68% 0.0063 255.5);
+  --color-base-content: oklch(23.06% 0.025 263.9);
+  --color-primary: oklch(58.63% 0.2128 295.9);
+  --color-primary-content: oklch(100% 0 0);
+  --color-secondary: oklch(59.98% 0.0212 255.6);
+  --color-secondary-content: oklch(100% 0 0);
+  --color-accent: oklch(59.95% 0.0199 253.4);
+  --color-accent-content: oklch(100% 0 0);
+  --color-neutral: oklch(100% 0 0);
+  --color-neutral-content: oklch(59.98% 0.0212 255.6);
+  --color-info: oklch(70% 0.2 220);
+  --color-info-content: oklch(98% 0.01 220);
+  --color-success: oklch(65% 0.25 140);
+  --color-success-content: oklch(98% 0.01 140);
+  --color-warning: oklch(80% 0.25 80);
+  --color-warning-content: oklch(20% 0.05 80);
+  --color-error: oklch(65% 0.3 30);
+  --color-error-content: oklch(98% 0.01 30);
+
+  --radius-selector: 0.375rem;
+  --radius-field: 0.4375rem;
+  --radius-box: 0.625rem;
+}
+
+.dark {
+  --color-base-100: oklch(19.18% 0.0354 261.3);
+  --color-base-200: oklch(29.08% 0.0371 258.3);
+  --color-base-300: oklch(27.82% 0.0358 257.1);
+  --color-base-content: oklch(93.25% 0.0121 259.8);
+  --color-primary: oklch(58.63% 0.2128 295.9);
+  --color-primary-content: oklch(100% 0 0);
+  --color-secondary: oklch(66.99% 0.0282 259);
+  --color-secondary-content: oklch(14.83% 0.0323 254.9);
+  --color-accent: oklch(73.21% 0.0227 259.2);
+  --color-accent-content: oklch(14.83% 0.0323 254.9);
+  --color-neutral: oklch(14.83% 0.0323 254.9);
+  --color-neutral-content: oklch(66.99% 0.0282 259);
+}
