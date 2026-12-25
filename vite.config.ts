@@ -1,10 +1,7 @@
-import tailwindcss from "@tailwindcss/vite";
-import react from "@vitejs/plugin-react";
-import { tanstackRouter } from "@tanstack/router-plugin/vite";
-import { defineConfig, lazyPlugins } from "vite-plus";
+import { defineConfig } from "vite-plus";
 
-// https://vite.dev/config/
 export default defineConfig({
+  defaultPackage: "./apps/web",
   fmt: {},
   lint: {
     plugins: ["react", "typescript", "oxc"],
@@ -30,14 +27,4 @@ export default defineConfig({
       },
     ],
   },
-  plugins: lazyPlugins(() => [
-    tanstackRouter({
-      target: "react",
-      quoteStyle: "double",
-      semicolons: true,
-      enableRouteTreeFormatting: true,
-    }),
-    react(),
-    tailwindcss(),
-  ]),
 });
