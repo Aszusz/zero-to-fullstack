@@ -25,7 +25,7 @@ function SegmentedControl<TValue extends string>({
   return (
     <div
       aria-label={ariaLabel}
-      className={cn("grid max-w-full rounded-field bg-base-200 p-0.5", className)}
+      className={cn("grid max-w-full gap-1 rounded-field bg-base-200 p-1", className)}
       role="group"
       style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}
     >
@@ -36,10 +36,10 @@ function SegmentedControl<TValue extends string>({
           <Button
             aria-pressed={selected}
             className={cn(
-              "h-11 rounded-[5px] px-2 text-xs transition-colors focus-visible:z-10 focus-visible:outline-primary hover:bg-transparent",
+              "h-9 rounded-[5px] px-1.5 text-xs transition-colors focus-visible:z-10 focus-visible:outline-primary",
               selected
-                ? "bg-base-100 font-semibold text-base-content shadow-sm"
-                : "text-secondary hover:text-base-content",
+                ? "bg-base-100 font-semibold text-base-content shadow-sm hover:bg-base-100"
+                : "text-secondary hover:bg-base-300 hover:text-base-content",
             )}
             key={option.value}
             onClick={() => onValueChange(option.value)}

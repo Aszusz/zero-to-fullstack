@@ -4,6 +4,18 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>My Tasks</title>
+    <script>
+      try {
+        const preference = localStorage.getItem("zero-to-fullstack-theme");
+        const isDark =
+          preference === "dark" ||
+          (preference !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.classList.toggle("dark", isDark);
+        document.documentElement.style.colorScheme = isDark ? "dark" : "light";
+      } catch {
+        // Fall back to the default light theme when browser storage is unavailable.
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

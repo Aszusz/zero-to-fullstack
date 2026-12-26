@@ -1,7 +1,6 @@
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { ProgressBar } from "../ui/ProgressBar";
 import { SegmentedControl } from "../ui/SegmentedControl";
-import { useTheme } from "../../hooks/useTheme";
 import { Button } from "../ui/Button";
 import { useTodos } from "../../hooks/useTodos";
 import type { Filter } from "../../hooks/useTodos";
@@ -34,7 +33,6 @@ export function TodosPage() {
     mutationError,
     retry,
   } = useTodos(filter, setFilter);
-  useTheme();
 
   return (
     <main className="mx-auto w-full max-w-160 px-6 pb-12 pt-8">
