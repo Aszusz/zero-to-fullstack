@@ -41,10 +41,10 @@ You’ll need [Bun](https://bun.sh/) and Docker Compose.
    docker compose up -d
    ```
 
-6. Set up the database schema:
+6. Apply the database migrations:
 
    ```sh
-   bun run push
+   bun run db:migrate
    ```
 
 7. Start the app:
@@ -66,20 +66,34 @@ packages/
   db/           Drizzle schema and database scripts
 ```
 
+## Replacing the demo todo feature
+
+When replacing the demo domain, these files can be deleted:
+
+- `apps/web/src/components/todos/`
+- `apps/web/src/hooks/useTodos.ts`
+- `apps/web/src/routes/_protected/todos.tsx`
+- `apps/server/src/features/todos/`
+- `packages/contracts/src/todo.ts`
+- `packages/db/src/schema/todos.ts`
+- `tests/features/todos.feature`
+- `tests/steps/todos.steps.ts`
+
 ## Useful commands
 
 - `bun run check`: type-check and lint the workspace
 - `bun run build`: build the web app
-- `bun run db:generate`: generate Drizzle migrations
+- `bun run db:generate`: generate a Drizzle migration from schema changes
+- `bun run db:migrate`: create the configured dev database if needed and apply pending migrations
 - `bun run db:studio`: open Drizzle Studio
 - `bun run db:seed`: create the two demo accounts and seed three todos for each in the dev database
 - `bun run test:e2e`: generate and run the Playwright-BDD browser scenarios
 
-`bun run push` is a short alias for `bun run db:push`; it creates the configured dev database if needed and pushes the current Drizzle schema. `bun run db:push:test` does the same for this worktree's test database. The seeded demo users are `alice@example.test` and `bob@example.test`, both with password `password123`.
+After changing the Drizzle schema, run `bun run db:generate`, review the generated migration, then run `bun run db:migrate`. The seeded demo users are `alice@example.test` and `bob@example.test`, both with password `password123`.
 
 ## Browser scenarios
 
-The scenarios cover account access, task management, and dark mode. They use this worktree's test database, not its dev database. Start PostgreSQL, install Chromium once with `bunx playwright install chromium`, then run `bun run test:e2e`; it pushes the schema to the test database and starts app services on separate test ports. It does not reuse an already-running dev server, so E2E tests can run alongside development.
+The scenarios cover account access, task management, and dark mode. They use this worktree's test database, not its dev database. Start PostgreSQL, install Chromium once with `bunx playwright install chromium`, then run `bun run test:e2e`; it prepares the test database and starts app services on separate test ports. It does not reuse an already-running dev server, so E2E tests can run alongside development.
 
 ## Multiple worktrees
 
@@ -92,7 +106,7 @@ cd .worktrees/feature-a
 bun install
 bun run env:setup
 docker compose up -d
-bun run db:push
+bun run db:migrate
 ```
 
 Each worktree gets its own `.env`, dev/test databases, and separate dev/test API/web ports. The worktrees share one PostgreSQL container and volume for this checkout; `bun run test:e2e` always targets that worktree's test database. Avoid `docker compose down -v` while any worktree is using the shared database, because it deletes every worktree's data.

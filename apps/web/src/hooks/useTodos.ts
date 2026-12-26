@@ -21,15 +21,15 @@ type UseTodosResult = {
 
 export function useTodos(filter: Filter, setFilter: (filter: Filter) => void): UseTodosResult {
   const queryClient = useQueryClient();
-  const todosQuery = useQuery(orpc.list.queryOptions({ input: {} }));
+  const todosQuery = useQuery(orpc.todos.list.queryOptions({ input: {} }));
 
   function invalidateTodos() {
-    return queryClient.invalidateQueries({ queryKey: orpc.list.key() });
+    return queryClient.invalidateQueries({ queryKey: orpc.todos.list.key() });
   }
 
-  const createTodo = useMutation(orpc.create.mutationOptions({ onSuccess: invalidateTodos }));
-  const updateTodo = useMutation(orpc.update.mutationOptions({ onSuccess: invalidateTodos }));
-  const deleteTodo = useMutation(orpc.remove.mutationOptions({ onSuccess: invalidateTodos }));
+  const createTodo = useMutation(orpc.todos.create.mutationOptions({ onSuccess: invalidateTodos }));
+  const updateTodo = useMutation(orpc.todos.update.mutationOptions({ onSuccess: invalidateTodos }));
+  const deleteTodo = useMutation(orpc.todos.remove.mutationOptions({ onSuccess: invalidateTodos }));
 
   const tasks = todosQuery.data ?? [];
   const completedCount = tasks.filter((task) => task.completed).length;
