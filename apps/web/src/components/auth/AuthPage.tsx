@@ -106,7 +106,7 @@ export function AuthPage({ mode }: AuthPageProps) {
           {isSignup ? "Already have an account? " : "New here? "}
           <Link
             className="font-semibold text-primary hover:underline"
-            to={isSignup ? "/login" : "/singup"}
+            to={isSignup ? "/login" : "/signup"}
           >
             {isSignup ? "Log in" : "Create an account"}
           </Link>
