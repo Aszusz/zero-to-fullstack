@@ -12,7 +12,13 @@
     "check": "vp check",
     "format": "vp fmt",
     "lint": "vp lint",
-    "preview": "vp preview"
+    "preview": "vp preview",
+    "db:push": "bun run --filter @zero-to-fullstack/db db:push",
+    "db:generate": "bun run --filter @zero-to-fullstack/db db:generate",
+    "db:migrate": "bun run --filter @zero-to-fullstack/db db:migrate",
+    "db:studio": "bun run --filter @zero-to-fullstack/db db:studio",
+    "db:drop": "bun run --filter @zero-to-fullstack/db db:drop",
+    "db:seed": "bun run --filter @zero-to-fullstack/db db:seed"
   },
   "devDependencies": {
     "vite-plus": "1.12.0"
