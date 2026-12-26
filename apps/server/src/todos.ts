@@ -1,33 +1,55 @@
 import { implement, ORPCError } from "@orpc/server";
 import { todoContract } from "@zero-to-fullstack/contracts";
 import { db, todos } from "@zero-to-fullstack/db";
-import { asc, eq } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
+import { auth } from "./auth";
 
-const os = implement(todoContract);
+type RPCContext = {
+  session: Awaited<ReturnType<typeof auth.api.getSession>>;
+};
+
+const os = implement(todoContract)
+  .$context<RPCContext>()
+  .use(({ context, next }) => {
+    if (!context.session) {
+      throw new ORPCError("UNAUTHORIZED", { message: "Sign in to manage your tasks." });
+    }
+
+    return next({ context: { userId: context.session.user.id } });
+  });
 
 export const todosRouter = os.router({
-  list: os.list.handler(({ input }) =>
+  list: os.list.handler(({ input, context }) =>
     db
       .select()
       .from(todos)
-      .where(input.completed === undefined ? undefined : eq(todos.completed, input.completed))
+      .where(
+        and(
+          eq(todos.userId, context.userId),
+          input.completed === undefined ? undefined : eq(todos.completed, input.completed),
+        ),
+      )
       .orderBy(asc(todos.createdAt), asc(todos.id)),
   ),
 
-  create: os.create.handler(async ({ input }) => {
-    const [todo] = await db.insert(todos).values({ text: input.text }).returning();
+  create: os.create.handler(async ({ input, context }) => {
+    const [todo] = await db
+      .insert(todos)
+      .values({ text: input.text, userId: context.userId })
+      .returning();
     return todo;
   }),
 
-  update: os.update.handler(async ({ input }) => {
+  update: os.update.handler(async ({ input, context }) => {
     const changes = {
       ...(input.text === undefined ? {} : { text: input.text }),
       ...(input.completed === undefined ? {} : { completed: input.completed }),
     };
+    const ownership = and(eq(todos.id, input.id), eq(todos.userId, context.userId));
     const [todo] =
       Object.keys(changes).length > 0
-        ? await db.update(todos).set(changes).where(eq(todos.id, input.id)).returning()
-        : await db.select().from(todos).where(eq(todos.id, input.id)).limit(1);
+        ? await db.update(todos).set(changes).where(ownership).returning()
+        : await db.select().from(todos).where(ownership).limit(1);
 
     if (!todo) {
       throw new ORPCError("NOT_FOUND", { message: `Todo ${input.id} was not found` });
@@ -36,10 +58,10 @@ export const todosRouter = os.router({
     return todo;
   }),
 
-  remove: os.remove.handler(async ({ input }) => {
+  remove: os.remove.handler(async ({ input, context }) => {
     const deleted = await db
       .delete(todos)
-      .where(eq(todos.id, input.id))
+      .where(and(eq(todos.id, input.id), eq(todos.userId, context.userId)))
       .returning({ id: todos.id });
     if (deleted.length === 0) {
       throw new ORPCError("NOT_FOUND", { message: `Todo ${input.id} was not found` });

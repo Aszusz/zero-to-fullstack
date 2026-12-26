@@ -2,8 +2,11 @@ import { defineConfig } from "vite-plus";
 
 export default defineConfig({
   defaultPackage: "./apps/web",
-  fmt: {},
+  fmt: {
+    ignorePatterns: ["apps/web/src/routeTree.gen.ts"],
+  },
   lint: {
+    ignorePatterns: ["apps/web/src/routeTree.gen.ts"],
     plugins: ["react", "typescript", "oxc"],
     rules: {
       "react/rules-of-hooks": "error",

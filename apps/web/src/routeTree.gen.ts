@@ -10,43 +10,81 @@
 
 import { Route as rootRouteImport } from "./routes/__root";
 import { Route as IndexRouteImport } from "./routes/index";
-import { Route as TodosRouteImport } from "./routes/todos";
+import { Route as ProtectedRouteRouteImport } from "./routes/_protected/route";
+import { Route as PublicRouteRouteImport } from "./routes/_public/route";
+import { Route as ProtectedTodosRouteImport } from "./routes/_protected/todos";
+import { Route as PublicLoginRouteImport } from "./routes/_public/login";
+import { Route as PublicSingupRouteImport } from "./routes/_public/singup";
 
 const IndexRoute = IndexRouteImport.update({
   id: "/",
   path: "/",
   getParentRoute: () => rootRouteImport,
 } as any);
-const TodosRoute = TodosRouteImport.update({
+const ProtectedRouteRoute = ProtectedRouteRouteImport.update({
+  id: "/_protected",
+  getParentRoute: () => rootRouteImport,
+} as any);
+const PublicRouteRoute = PublicRouteRouteImport.update({
+  id: "/_public",
+  getParentRoute: () => rootRouteImport,
+} as any);
+const ProtectedTodosRoute = ProtectedTodosRouteImport.update({
   id: "/todos",
   path: "/todos",
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => ProtectedRouteRoute,
+} as any);
+const PublicLoginRoute = PublicLoginRouteImport.update({
+  id: "/login",
+  path: "/login",
+  getParentRoute: () => PublicRouteRoute,
+} as any);
+const PublicSingupRoute = PublicSingupRouteImport.update({
+  id: "/singup",
+  path: "/singup",
+  getParentRoute: () => PublicRouteRoute,
 } as any);
 
 export interface FileRoutesByFullPath {
   "/": typeof IndexRoute;
-  "/todos": typeof TodosRoute;
+  "/todos": typeof ProtectedTodosRoute;
+  "/login": typeof PublicLoginRoute;
+  "/singup": typeof PublicSingupRoute;
 }
 export interface FileRoutesByTo {
   "/": typeof IndexRoute;
-  "/todos": typeof TodosRoute;
+  "/todos": typeof ProtectedTodosRoute;
+  "/login": typeof PublicLoginRoute;
+  "/singup": typeof PublicSingupRoute;
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport;
   "/": typeof IndexRoute;
-  "/todos": typeof TodosRoute;
+  "/_protected": typeof ProtectedRouteRouteWithChildren;
+  "/_public": typeof PublicRouteRouteWithChildren;
+  "/_protected/todos": typeof ProtectedTodosRoute;
+  "/_public/login": typeof PublicLoginRoute;
+  "/_public/singup": typeof PublicSingupRoute;
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath;
-  fullPaths: "/" | "/todos";
+  fullPaths: "/" | "/todos" | "/login" | "/singup";
   fileRoutesByTo: FileRoutesByTo;
-  to: "/" | "/todos";
-  id: "__root__" | "/" | "/todos";
+  to: "/" | "/todos" | "/login" | "/singup";
+  id:
+    | "__root__"
+    | "/"
+    | "/_protected"
+    | "/_public"
+    | "/_protected/todos"
+    | "/_public/login"
+    | "/_public/singup";
   fileRoutesById: FileRoutesById;
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute;
-  TodosRoute: typeof TodosRoute;
+  ProtectedRouteRoute: typeof ProtectedRouteRouteWithChildren;
+  PublicRouteRoute: typeof PublicRouteRouteWithChildren;
 }
 
 declare module "@tanstack/react-router" {
@@ -58,19 +96,74 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof IndexRouteImport;
       parentRoute: typeof rootRouteImport;
     };
-    "/todos": {
-      id: "/todos";
+    "/_protected": {
+      id: "/_protected";
+      path: "";
+      fullPath: "/";
+      preLoaderRoute: typeof ProtectedRouteRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/_public": {
+      id: "/_public";
+      path: "";
+      fullPath: "/";
+      preLoaderRoute: typeof PublicRouteRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/_protected/todos": {
+      id: "/_protected/todos";
       path: "/todos";
       fullPath: "/todos";
-      preLoaderRoute: typeof TodosRouteImport;
-      parentRoute: typeof rootRouteImport;
+      preLoaderRoute: typeof ProtectedTodosRouteImport;
+      parentRoute: typeof ProtectedRouteRoute;
+    };
+    "/_public/login": {
+      id: "/_public/login";
+      path: "/login";
+      fullPath: "/login";
+      preLoaderRoute: typeof PublicLoginRouteImport;
+      parentRoute: typeof PublicRouteRoute;
+    };
+    "/_public/singup": {
+      id: "/_public/singup";
+      path: "/singup";
+      fullPath: "/singup";
+      preLoaderRoute: typeof PublicSingupRouteImport;
+      parentRoute: typeof PublicRouteRoute;
     };
   }
 }
 
+interface ProtectedRouteRouteChildren {
+  ProtectedTodosRoute: typeof ProtectedTodosRoute;
+}
+
+const ProtectedRouteRouteChildren: ProtectedRouteRouteChildren = {
+  ProtectedTodosRoute: ProtectedTodosRoute,
+};
+
+const ProtectedRouteRouteWithChildren = ProtectedRouteRoute._addFileChildren(
+  ProtectedRouteRouteChildren,
+);
+
+interface PublicRouteRouteChildren {
+  PublicLoginRoute: typeof PublicLoginRoute;
+  PublicSingupRoute: typeof PublicSingupRoute;
+}
+
+const PublicRouteRouteChildren: PublicRouteRouteChildren = {
+  PublicLoginRoute: PublicLoginRoute,
+  PublicSingupRoute: PublicSingupRoute,
+};
+
+const PublicRouteRouteWithChildren = PublicRouteRoute._addFileChildren(
+  PublicRouteRouteChildren,
+);
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  TodosRoute: TodosRoute,
+  ProtectedRouteRoute: ProtectedRouteRouteWithChildren,
+  PublicRouteRoute: PublicRouteRouteWithChildren,
 };
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

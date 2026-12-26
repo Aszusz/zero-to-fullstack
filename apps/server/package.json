@@ -12,6 +12,7 @@
     "@orpc/server": "^1.17.4",
     "@zero-to-fullstack/contracts": "workspace:*",
     "@zero-to-fullstack/db": "workspace:*",
+    "better-auth": "^1.7.32",
     "drizzle-orm": "^0.45.0",
     "hono": "^4.11.3"
   },
