@@ -91,6 +91,10 @@ When replacing the demo domain, these files can be deleted:
 
 After changing the Drizzle schema, run `bun run db:generate`, review the generated migration, then run `bun run db:migrate`. The seeded demo users are `alice@example.test` and `bob@example.test`, both with password `password123`.
 
+## Deployment
+
+`Dockerfile` builds separate API and web images. `compose.prod.yml` runs them with a private PostgreSQL container and binds the web listener to loopback for a host reverse proxy. The GitHub Actions workflow deploys commit-tagged images to a VPS over Tailscale after checks and browser tests pass. See [`deploy/README.md`](deploy/README.md) for NixOS/Caddy setup, per-app configuration, and the required GitHub variables and secrets.
+
 ## Browser scenarios
 
 The scenarios cover account access, task management, and dark mode. They use this worktree's test database, not its dev database. Start PostgreSQL, install Chromium once with `bunx playwright install chromium`, then run `bun run test:e2e`; it prepares the test database and starts app services on separate test ports. It does not reuse an already-running dev server, so E2E tests can run alongside development.

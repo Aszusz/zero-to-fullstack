@@ -1,0 +1,251 @@
+name: CI and deploy
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Check, build, and E2E test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    services:
+      postgres:
+        image: postgres:19
+        env:
+          POSTGRES_DB: zero_to_fullstack
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d zero_to_fullstack"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.5.0
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Configure CI environment
+        run: bun run env:setup
+
+      - name: Check formatting, lint, and types
+        run: bun run check
+
+      - name: Build web app
+        run: bun run build
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build API image (validation only)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile
+          target: api
+          push: false
+          cache-from: type=gha,scope=api
+          cache-to: type=gha,scope=api,mode=max
+
+      - name: Build web image (validation only)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile
+          target: web
+          push: false
+          build-args: VITE_SERVER_URL=https://ci.example.invalid
+          cache-from: type=gha,scope=web
+          cache-to: type=gha,scope=web,mode=max
+
+      - name: Install Playwright Chromium
+        run: bunx playwright install --with-deps chromium
+
+      - name: Run browser scenarios
+        run: bun run test:e2e
+
+      - name: Upload Playwright results on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-results
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  deploy:
+    name: Publish images and deploy to VPS
+    needs: validate
+    if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && vars.PUBLIC_APP_URL != '' && vars.VPS_TAILNET_HOST != '' && vars.VPS_DEPLOY_USER != '' && vars.VPS_APP_DIR != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      group: deploy-${{ github.repository }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Validate deployment variables
+        env:
+          PUBLIC_APP_URL: ${{ vars.PUBLIC_APP_URL }}
+          VPS_TAILNET_HOST: ${{ vars.VPS_TAILNET_HOST }}
+          VPS_DEPLOY_USER: ${{ vars.VPS_DEPLOY_USER }}
+          VPS_APP_DIR: ${{ vars.VPS_APP_DIR }}
+          TAILSCALE_CLIENT_ID: ${{ secrets.TAILSCALE_OAUTH_CLIENT_ID }}
+          TAILSCALE_CLIENT_SECRET: ${{ secrets.TAILSCALE_OAUTH_SECRET }}
+          VPS_SSH_PRIVATE_KEY: ${{ secrets.VPS_SSH_PRIVATE_KEY }}
+          VPS_SSH_KNOWN_HOSTS: ${{ secrets.VPS_SSH_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          for name in PUBLIC_APP_URL VPS_TAILNET_HOST VPS_DEPLOY_USER VPS_APP_DIR; do
+            if [[ -z "${!name:-}" ]]; then
+              echo "Missing GitHub repository variable: $name" >&2
+              exit 1
+            fi
+          done
+          for name in TAILSCALE_CLIENT_ID TAILSCALE_CLIENT_SECRET VPS_SSH_PRIVATE_KEY VPS_SSH_KNOWN_HOSTS; do
+            if [[ -z "${!name:-}" ]]; then
+              echo "Missing GitHub repository secret for: $name" >&2
+              exit 1
+            fi
+          done
+          if [[ ! "$VPS_APP_DIR" =~ ^/[A-Za-z0-9_./-]+$ || "$VPS_APP_DIR" == *".."* ]]; then
+            echo "VPS_APP_DIR must be an absolute path using only letters, numbers, '.', '_', '/', and '-'" >&2
+            exit 1
+          fi
+          node -e '
+            const url = new URL(process.env.PUBLIC_APP_URL);
+            if (url.protocol !== "https:" || url.origin !== process.env.PUBLIC_APP_URL) {
+              throw new Error("PUBLIC_APP_URL must be an HTTPS origin without a trailing slash or path");
+            }
+          '
+
+      - name: Derive GHCR image names
+        id: image-names
+        env:
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          repository="${REPOSITORY,,}"
+          echo "api=ghcr.io/${repository}-api" >> "$GITHUB_OUTPUT"
+          echo "web=ghcr.io/${repository}-web" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push API image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile
+          target: api
+          push: true
+          tags: |
+            ${{ steps.image-names.outputs.api }}:${{ github.sha }}
+            ${{ steps.image-names.outputs.api }}:latest
+          cache-from: type=gha,scope=api
+          cache-to: type=gha,scope=api,mode=max
+
+      - name: Build and push web image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile
+          target: web
+          push: true
+          build-args: |
+            VITE_SERVER_URL=${{ vars.PUBLIC_APP_URL }}
+          tags: |
+            ${{ steps.image-names.outputs.web }}:${{ github.sha }}
+            ${{ steps.image-names.outputs.web }}:latest
+          cache-from: type=gha,scope=web
+          cache-to: type=gha,scope=web,mode=max
+
+      - name: Join Tailscale
+        uses: tailscale/github-action@v4
+        with:
+          oauth-client-id: ${{ secrets.TAILSCALE_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TAILSCALE_OAUTH_SECRET }}
+          tags: tag:github-actions
+
+      - name: Configure SSH
+        env:
+          VPS_SSH_PRIVATE_KEY: ${{ secrets.VPS_SSH_PRIVATE_KEY }}
+          VPS_SSH_KNOWN_HOSTS: ${{ secrets.VPS_SSH_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$VPS_SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
+          printf '%s\n' "$VPS_SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/id_ed25519 ~/.ssh/known_hosts
+
+      - name: Copy Compose file to VPS
+        env:
+          VPS_TAILNET_HOST: ${{ vars.VPS_TAILNET_HOST }}
+          VPS_DEPLOY_USER: ${{ vars.VPS_DEPLOY_USER }}
+          VPS_APP_DIR: ${{ vars.VPS_APP_DIR }}
+        run: |
+          set -euo pipefail
+          target="$VPS_DEPLOY_USER@$VPS_TAILNET_HOST"
+          ssh "$target" "mkdir -p '$VPS_APP_DIR'"
+          scp compose.prod.yml "$target:$VPS_APP_DIR/compose.prod.yml"
+
+      - name: Log in to GHCR from VPS
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GHCR_USERNAME: ${{ github.actor }}
+          VPS_TAILNET_HOST: ${{ vars.VPS_TAILNET_HOST }}
+          VPS_DEPLOY_USER: ${{ vars.VPS_DEPLOY_USER }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$GHCR_TOKEN" | ssh "$VPS_DEPLOY_USER@$VPS_TAILNET_HOST" \
+            "docker login ghcr.io --username '$GHCR_USERNAME' --password-stdin"
+
+      - name: Migrate and restart app
+        env:
+          API_IMAGE: ${{ steps.image-names.outputs.api }}
+          WEB_IMAGE: ${{ steps.image-names.outputs.web }}
+          IMAGE_TAG: ${{ github.sha }}
+          VPS_TAILNET_HOST: ${{ vars.VPS_TAILNET_HOST }}
+          VPS_DEPLOY_USER: ${{ vars.VPS_DEPLOY_USER }}
+          VPS_APP_DIR: ${{ vars.VPS_APP_DIR }}
+        run: |
+          set -euo pipefail
+          target="$VPS_DEPLOY_USER@$VPS_TAILNET_HOST"
+          {
+            printf '%s\n' 'set -euo pipefail'
+            printf "%s\n" "trap 'docker logout ghcr.io >/dev/null 2>&1 || true' EXIT"
+            printf 'cd %q\n' "$VPS_APP_DIR"
+            printf 'export API_IMAGE=%q WEB_IMAGE=%q IMAGE_TAG=%q\n' "$API_IMAGE" "$WEB_IMAGE" "$IMAGE_TAG"
+            printf '%s\n' \
+              'docker compose --env-file .env -f compose.prod.yml pull' \
+              'docker compose --env-file .env -f compose.prod.yml run --rm api bun run db:migrate' \
+              'docker compose --env-file .env -f compose.prod.yml up -d --remove-orphans'
+          } | ssh "$target" 'bash -s'
