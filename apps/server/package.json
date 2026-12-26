@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "bun --watch src/index.ts",
+    "dev:test": "bun --watch src/index.ts",
+    "db:seed": "bun run src/seed.ts",
     "start": "bun src/index.ts",
     "check": "tsc --noEmit"
   },

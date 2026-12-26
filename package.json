@@ -9,23 +9,26 @@
   "scripts": {
     "env:setup": "bun run scripts/env-setup.ts",
     "dev": "bun run --filter './apps/*' --parallel dev",
+    "dev:test": "bun run --filter './apps/*' --parallel dev:test",
     "build": "vp run --filter ./apps/web build",
     "check": "vp check",
     "format": "vp fmt",
     "lint": "vp lint",
     "preview": "vp preview",
-    "test:e2e": "bddgen && playwright test",
+    "test:e2e": "bun run scripts/test-database.ts e2e",
+    "db:push:test": "bun run scripts/test-database.ts push",
     "push": "bun run db:push",
     "db:push": "bun run --filter @zero-to-fullstack/db db:push",
     "db:generate": "bun run --filter @zero-to-fullstack/db db:generate",
     "db:migrate": "bun run --filter @zero-to-fullstack/db db:migrate",
     "db:studio": "bun run --filter @zero-to-fullstack/db db:studio",
     "db:drop": "bun run --filter @zero-to-fullstack/db db:drop",
-    "db:seed": "bun run --filter @zero-to-fullstack/db db:seed"
+    "db:seed": "bun run --filter @zero-to-fullstack/server db:seed"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",
+    "dotenv": "^16.6.1",
     "playwright-bdd": "^10.0.0",
     "vite-plus": "1.12.0"
   },

@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vp dev",
+    "dev:test": "vp dev --bypass-lock",
     "build": "vp check --no-fmt --no-lint && vp build",
     "check": "vp check",
     "preview": "vp preview"

@@ -21,8 +21,14 @@ export default defineConfig(() => {
     throw new Error("VITE_SERVER_URL must be an absolute URL in .env.");
   }
 
+  const webPort = Number(process.env.WEB_PORT ?? 5173);
+  if (!Number.isInteger(webPort) || webPort < 1 || webPort > 65535) {
+    throw new Error("WEB_PORT must be an integer between 1 and 65535.");
+  }
+
   return {
     envDir,
+    server: { port: webPort, strictPort: true },
     plugins: [
       tanstackRouter({
         target: "react",
