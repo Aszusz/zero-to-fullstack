@@ -14,6 +14,7 @@
     "format": "vp fmt",
     "lint": "vp lint",
     "preview": "vp preview",
+    "test:e2e": "bddgen && playwright test",
     "push": "bun run db:push",
     "db:push": "bun run --filter @zero-to-fullstack/db db:push",
     "db:generate": "bun run --filter @zero-to-fullstack/db db:generate",
@@ -23,6 +24,9 @@
     "db:seed": "bun run --filter @zero-to-fullstack/db db:seed"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "playwright-bdd": "^10.0.0",
     "vite-plus": "1.12.0"
   },
   "overrides": {

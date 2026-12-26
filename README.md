@@ -73,5 +73,10 @@ packages/
 - `bun run db:generate`: generate Drizzle migrations
 - `bun run db:studio`: open Drizzle Studio
 - `bun run db:seed`: seed the demo data (set `SEED_USER_EMAIL` in `.env` first)
+- `bun run test:e2e`: generate and run the Playwright-BDD browser scenarios
 
 `bun run push` is a short alias for `bun run db:push`; it creates the configured database if needed and pushes the current Drizzle schema.
+
+## Browser scenarios
+
+The scenarios cover account access, task management, and dark mode. They use the app and database, so configure `.env`, start PostgreSQL, and push the schema first. Install Chromium once with `bunx playwright install chromium`, then run `bun run test:e2e`. The command starts the app services for the run.
