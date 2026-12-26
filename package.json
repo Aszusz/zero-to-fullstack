@@ -14,6 +14,7 @@
     "format": "vp fmt",
     "lint": "vp lint",
     "preview": "vp preview",
+    "push": "bun run db:push",
     "db:push": "bun run --filter @zero-to-fullstack/db db:push",
     "db:generate": "bun run --filter @zero-to-fullstack/db db:generate",
     "db:migrate": "bun run --filter @zero-to-fullstack/db db:migrate",
