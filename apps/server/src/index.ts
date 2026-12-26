@@ -1,3 +1,4 @@
+import { client } from "@zero-to-fullstack/db";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { auth } from "./auth";
@@ -12,7 +13,15 @@ const corsOptions = {
   credentials: true,
 };
 
-app.get("/health", (c) => c.json({ status: "ok" }));
+app.get("/health/live", (c) => c.json({ status: "ok" }));
+app.get("/health/ready", async (c) => {
+  try {
+    await client`SELECT 1`;
+    return c.json({ status: "ready" });
+  } catch {
+    return c.json({ status: "not_ready" }, 503);
+  }
+});
 
 app.use("/api/auth/*", cors(corsOptions));
 app.on(["GET", "POST"], "/api/auth/**", (c) => auth.handler(c.req.raw));
