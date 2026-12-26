@@ -1,18 +1,37 @@
 import tailwindcss from "@tailwindcss/vite";
-import react from "@vitejs/plugin-react";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
+import react from "@vitejs/plugin-react";
+import { config } from "dotenv";
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite-plus";
 
-// https://vite.dev/config/
-export default defineConfig({
-  plugins: [
-    tanstackRouter({
-      target: "react",
-      quoteStyle: "double",
-      semicolons: true,
-      enableRouteTreeFormatting: true,
-    }),
-    react(),
-    tailwindcss(),
-  ],
+const envDir = fileURLToPath(new URL("../../", import.meta.url));
+const envPath = fileURLToPath(new URL("../../.env", import.meta.url));
+
+export default defineConfig(() => {
+  config({ path: envPath });
+  const serverUrl = process.env.VITE_SERVER_URL;
+  if (!serverUrl) {
+    throw new Error("Missing required environment variable VITE_SERVER_URL in .env.");
+  }
+
+  try {
+    new URL(serverUrl);
+  } catch {
+    throw new Error("VITE_SERVER_URL must be an absolute URL in .env.");
+  }
+
+  return {
+    envDir,
+    plugins: [
+      tanstackRouter({
+        target: "react",
+        quoteStyle: "double",
+        semicolons: true,
+        enableRouteTreeFormatting: true,
+      }),
+      react(),
+      tailwindcss(),
+    ],
+  };
 });

@@ -1,7 +1,11 @@
 import { eq } from "drizzle-orm";
-import { db, client, authUser, todos } from "./index";
+import { requiredEnv } from "./env";
 
-const seedUserEmail = process.env.SEED_USER_EMAIL;
+const seedUserEmail = requiredEnv(
+  "SEED_USER_EMAIL",
+  "Set SEED_USER_EMAIL in .env to an existing account's email before seeding.",
+);
+const { db, client, authUser, todos } = await import("./index");
 const seedTodos = [
   {
     id: "00000000-0000-4000-8000-000000000001",
@@ -16,12 +20,6 @@ const seedTodos = [
 ];
 
 try {
-  if (!seedUserEmail) {
-    throw new Error(
-      "Set SEED_USER_EMAIL to the email address of an existing account before seeding todos.",
-    );
-  }
-
   const [user] = await db
     .select({ id: authUser.id })
     .from(authUser)

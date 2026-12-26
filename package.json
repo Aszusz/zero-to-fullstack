@@ -7,6 +7,7 @@
   ],
   "type": "module",
   "scripts": {
+    "env:setup": "bun run scripts/env-setup.ts",
     "dev": "bun run --filter './apps/*' --parallel dev",
     "build": "vp run --filter ./apps/web build",
     "check": "vp check",

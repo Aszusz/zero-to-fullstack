@@ -1,7 +1,8 @@
 import { createAuthClient } from "better-auth/react";
+import { webEnv } from "./env";
 
 export const authClient = createAuthClient({
-  baseURL: import.meta.env.VITE_SERVER_URL ?? "http://localhost:3000",
+  baseURL: webEnv.serverUrl,
   fetchOptions: {
     credentials: "include",
   },

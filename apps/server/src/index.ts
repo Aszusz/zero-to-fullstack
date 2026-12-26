@@ -3,12 +3,12 @@ import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { auth } from "./auth";
 import { todosRouter } from "./todos";
+import { serverEnv } from "./env";
 
 const app = new Hono();
 const rpcHandler = new RPCHandler(todosRouter);
-const webOrigin = Bun.env.WEB_ORIGIN ?? "http://localhost:5173";
 const corsOptions = {
-  origin: webOrigin,
+  origin: serverEnv.webOrigin,
   allowMethods: ["GET", "POST", "OPTIONS"],
   allowHeaders: ["Content-Type", "Authorization"],
   credentials: true,
@@ -34,11 +34,9 @@ app.use("/rpc/*", async (c, next) => {
   await next();
 });
 
-const port = Number(Bun.env.PORT ?? 3000);
-
 Bun.serve({
-  port,
+  port: serverEnv.port,
   fetch: (request) => app.fetch(request),
 });
 
-console.log(`Server listening on http://localhost:${port}`);
+console.log(`Server listening on ${serverEnv.authUrl}`);
