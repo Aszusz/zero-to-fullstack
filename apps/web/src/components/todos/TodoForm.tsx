@@ -25,6 +25,7 @@ function TodoForm({ onAdd }: TodoFormProps) {
       </label>
       <Input
         autoComplete="off"
+        autoFocus
         id="new-task"
         onChange={(event) => setDraft(event.target.value)}
         placeholder="What needs to be done?"
