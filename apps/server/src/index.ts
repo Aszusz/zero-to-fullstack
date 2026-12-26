@@ -1,12 +1,10 @@
-import { RPCHandler } from "@orpc/server/fetch";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { auth } from "./auth";
-import { todosRouter } from "./todos";
 import { serverEnv } from "./env";
+import { rpcHandler } from "./rpc";
 
 const app = new Hono();
-const rpcHandler = new RPCHandler(todosRouter);
 const corsOptions = {
   origin: serverEnv.webOrigin,
   allowMethods: ["GET", "POST", "OPTIONS"],

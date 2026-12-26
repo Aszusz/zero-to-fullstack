@@ -2,21 +2,9 @@ import { implement, ORPCError } from "@orpc/server";
 import { todoContract } from "@zero-to-fullstack/contracts";
 import { db, todos } from "@zero-to-fullstack/db";
 import { and, asc, eq } from "drizzle-orm";
-import { auth } from "./auth";
+import { requireAuthenticatedUser, type RPCContext } from "../../lib/protectedProcedure";
 
-type RPCContext = {
-  session: Awaited<ReturnType<typeof auth.api.getSession>>;
-};
-
-const os = implement(todoContract)
-  .$context<RPCContext>()
-  .use(({ context, next }) => {
-    if (!context.session) {
-      throw new ORPCError("UNAUTHORIZED", { message: "Sign in to manage your tasks." });
-    }
-
-    return next({ context: { userId: context.session.user.id } });
-  });
+const os = implement(todoContract).$context<RPCContext>().use(requireAuthenticatedUser);
 
 export const todosRouter = os.router({
   list: os.list.handler(({ input, context }) =>
