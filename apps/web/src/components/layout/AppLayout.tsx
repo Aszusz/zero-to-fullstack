@@ -1,13 +1,14 @@
 import { Outlet, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { authClient } from "../../lib/auth";
-import { AppHeader } from "./AppHeader";
+import { AppHeader, type AppHeaderUser } from "./AppHeader";
 
 type AppLayoutProps = {
-  showLogout?: boolean;
+  user?: AppHeaderUser;
+  showUserMenu?: boolean;
 };
 
-export function AppLayout({ showLogout = false }: AppLayoutProps) {
+export function AppLayout({ user, showUserMenu = false }: AppLayoutProps) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
@@ -19,7 +20,7 @@ export function AppLayout({ showLogout = false }: AppLayoutProps) {
 
   return (
     <div className="min-h-screen bg-neutral font-sans text-base-content transition-colors">
-      <AppHeader onLogout={showLogout ? signOut : undefined} />
+      <AppHeader onLogout={showUserMenu ? signOut : undefined} user={user} />
       <Outlet />
     </div>
   );
