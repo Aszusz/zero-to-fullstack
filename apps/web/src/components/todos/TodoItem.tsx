@@ -10,7 +10,7 @@ type TodoItemProps = {
 
 function TodoItem({ task, onToggle, onRemove }: TodoItemProps) {
   return (
-    <li className="flex min-h-13.5 items-center gap-3 rounded-box border border-base-300 bg-base-100 px-4 py-1">
+    <div className="flex min-h-13.5 items-center gap-3 rounded-box border border-base-300 bg-base-100 px-4 py-1">
       <Checkbox
         aria-label={`${task.completed ? "Mark as active" : "Mark as done"}: ${task.text}`}
         checked={task.completed}
@@ -39,7 +39,7 @@ function TodoItem({ task, onToggle, onRemove }: TodoItemProps) {
           />
         </svg>
       </Button>
-    </li>
+    </div>
   );
 }
 

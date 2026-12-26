@@ -1,0 +1,24 @@
+@keyframes popover-unroll {
+  from {
+    clip-path: inset(0 0 96% 0 round 0.625rem);
+    opacity: 0.8;
+    transform: scaleY(0.92);
+  }
+
+  to {
+    clip-path: inset(0 0 0 0 round 0.625rem);
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+
+.popover-unroll {
+  animation: popover-unroll 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-origin: top;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .popover-unroll {
+    animation: none;
+  }
+}

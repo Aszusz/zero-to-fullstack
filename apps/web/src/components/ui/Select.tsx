@@ -145,7 +145,7 @@ function Select<TValue extends string>({
 
       {isOpen && (
         <div
-          className="absolute right-0 top-full z-30 mt-2 min-w-44 rounded-box border border-base-300 bg-base-100 p-1.5 shadow-xl shadow-black/10"
+          className="absolute right-0 top-full z-30 mt-2 min-w-44 popover-unroll rounded-box border border-base-300 bg-base-100 p-1.5 shadow-xl shadow-black/10"
           id={listboxId}
           role="listbox"
           aria-label={ariaLabel}

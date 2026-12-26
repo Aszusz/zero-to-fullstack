@@ -98,7 +98,7 @@ function DropdownMenu({ trigger, children, align = "end" }: DropdownMenuProps) {
         <div
           aria-labelledby={triggerId}
           className={cn(
-            "absolute top-full z-20 mt-2 min-w-52 rounded-box border border-base-300 bg-base-100 p-1 shadow-lg",
+            "absolute top-full z-20 mt-2 min-w-52 popover-unroll rounded-box border border-base-300 bg-base-100 p-1 shadow-lg",
             align === "end" ? "right-0" : "left-0",
           )}
           id={menuId}
@@ -122,7 +122,7 @@ function DropdownMenuItem({
   return (
     <button
       className={cn(
-        "flex w-full cursor-pointer items-center rounded-field px-3 py-2 text-left text-sm transition focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50",
+        "flex w-full cursor-pointer items-center rounded-field px-3 py-2 text-left text-sm transition focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50",
         destructive ? "text-error hover:bg-error/10" : "text-base-content hover:bg-base-200",
         className,
       )}

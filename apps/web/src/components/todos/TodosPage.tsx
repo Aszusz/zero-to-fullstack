@@ -1,7 +1,8 @@
 import { useNavigate, useSearch } from "@tanstack/react-router";
+import { Button } from "../ui/Button";
+import { List } from "../ui/List";
 import { ProgressBar } from "../ui/ProgressBar";
 import { SegmentedControl } from "../ui/SegmentedControl";
-import { Button } from "../ui/Button";
 import { useTodos } from "../../hooks/useTodos";
 import type { Filter } from "../../hooks/useTodos";
 import { TodoForm } from "./TodoForm";
@@ -34,6 +35,28 @@ export function TodosPage() {
     retry,
   } = useTodos(filter, setFilter);
 
+  const emptyState = isLoading ? (
+    <li className="rounded-box border border-base-300 bg-base-100 px-4 py-7 text-center text-sm text-secondary">
+      Loading tasks…
+    </li>
+  ) : loadError ? (
+    <li
+      className="rounded-box border border-error/30 bg-base-100 px-4 py-5 text-center text-sm text-error"
+      role="alert"
+    >
+      <p>Couldn’t load tasks. {loadError.message}</p>
+      <Button className="mt-3" onClick={retry} type="button" variant="ghost">
+        Try again
+      </Button>
+    </li>
+  ) : (
+    <li className="rounded-box border border-base-300 bg-base-100 px-4 py-7 text-center text-sm text-secondary">
+      {tasks.length === 0
+        ? "No tasks yet. Add one above to get started."
+        : `No ${filter === "done" ? "completed" : "active"} tasks.`}
+    </li>
+  );
+
   return (
     <main className="mx-auto w-full max-w-160 px-6 pb-12 pt-8">
       <h1 className="text-3xl leading-tight font-bold tracking-tight">My Tasks</h1>
@@ -59,38 +82,19 @@ export function TodosPage() {
         value={completedCount}
       />
 
-      <ul className="mt-5 space-y-2">
-        {isLoading ? (
-          <li className="rounded-box border border-base-300 bg-base-100 px-4 py-7 text-center text-sm text-secondary">
-            Loading tasks…
-          </li>
-        ) : loadError ? (
-          <li
-            className="rounded-box border border-error/30 bg-base-100 px-4 py-5 text-center text-sm text-error"
-            role="alert"
-          >
-            <p>Couldn’t load tasks. {loadError.message}</p>
-            <Button className="mt-3" onClick={retry} type="button" variant="ghost">
-              Try again
-            </Button>
-          </li>
-        ) : visibleTasks.length > 0 ? (
-          visibleTasks.map((task) => (
-            <TodoItem
-              key={task.id}
-              onRemove={() => removeTask(task.id)}
-              onToggle={() => toggleTask(task.id)}
-              task={task}
-            />
-          ))
-        ) : (
-          <li className="rounded-box border border-base-300 bg-base-100 px-4 py-7 text-center text-sm text-secondary">
-            {tasks.length === 0
-              ? "No tasks yet. Add one above to get started."
-              : `No ${filter === "done" ? "completed" : "active"} tasks.`}
-          </li>
+      <List
+        className="mt-5 space-y-2"
+        emptyState={emptyState}
+        getKey={(task) => task.id}
+        items={isLoading || loadError ? [] : visibleTasks}
+        renderItem={(task) => (
+          <TodoItem
+            onRemove={() => removeTask(task.id)}
+            onToggle={() => toggleTask(task.id)}
+            task={task}
+          />
         )}
-      </ul>
+      />
 
       {mutationError && (
         <p className="mt-3 text-sm text-error" role="alert">
