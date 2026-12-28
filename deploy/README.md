@@ -44,7 +44,7 @@ Set these **repository variables** (not secrets):
 - `VPS_APP_DIR`: `/srv/apps/zero-to-fullstack`.
 - `TAILSCALE_OIDC_CLIENT_ID` and `TAILSCALE_OIDC_AUDIENCE`: values from a Tailscale GitHub Actions workload-identity credential.
 
-In the Tailscale admin console, create a GitHub OIDC credential restricted to `repo:Aszusz/zero-to-fullstack:ref:refs/heads/main`, grant Auth Keys write, and allow it to use `tag:github-actions`. Configure the tailnet policy so that tag can reach `100.118.198.102:22`. The workflow uses GitHub OIDC; no long-lived Tailscale OAuth secret is needed.
+In the Tailscale admin console, create a GitHub OIDC credential restricted to `repo:Aszusz@7197014/zero-to-fullstack@1515692064:ref:refs/heads/main`, grant Auth Keys write, and allow it to use `tag:github-actions`. Configure the tailnet policy so that tag can reach `100.118.198.102:22`. The workflow uses GitHub OIDC; no long-lived Tailscale OAuth secret is needed.
 
 Set these **repository secrets**:
 
