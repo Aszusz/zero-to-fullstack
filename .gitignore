@@ -17,7 +17,11 @@ dist-ssr
 .output/
 .tanstack/
 *.local
+# Ignore real local/production env files; keep checked-in examples.
 .env
+.env.*
+!.env.example
+!.env.*.example
 
 # Editor directories and files
 .vscode/*
