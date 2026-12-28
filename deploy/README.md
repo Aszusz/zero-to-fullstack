@@ -34,17 +34,21 @@ The app directory and `.env` remain on the VPS; the workflow only updates `compo
 
 ## GitHub configuration
 
+CI runs on pushes and pull requests. After CI passes, pushes to the default branch deploy automatically; **Run workflow** on that branch performs the same deployment manually. The deploy job stays skipped until its required variables are configured.
+
 Set these **repository variables** (not secrets):
 
-- `PUBLIC_APP_URL`: the exact public origin, e.g. `https://tasks.example.com`.
-- `VPS_TAILNET_HOST`: the VPS's Tailscale MagicDNS name (or stable tailnet address).
-- `VPS_DEPLOY_USER`: the dedicated SSH account.
-- `VPS_APP_DIR`: the absolute app directory, e.g. `/srv/apps/zero-to-fullstack`.
+- `PUBLIC_APP_URL`: exact HTTPS origin; for this VPS, `https://fullstack.typestrict.dev`.
+- `VPS_TAILNET_HOST`: `100.118.198.102` (or the VPS's stable Tailscale MagicDNS name).
+- `VPS_DEPLOY_USER`: `deploy`.
+- `VPS_APP_DIR`: `/srv/apps/zero-to-fullstack`.
+- `TAILSCALE_OIDC_CLIENT_ID` and `TAILSCALE_OIDC_AUDIENCE`: values from a Tailscale GitHub Actions workload-identity credential.
+
+In the Tailscale admin console, create a GitHub OIDC credential restricted to `repo:Aszusz/zero-to-fullstack:ref:refs/heads/main`, grant Auth Keys write, and allow it to use `tag:github-actions`. Configure the tailnet policy so that tag can reach `100.118.198.102:22`. The workflow uses GitHub OIDC; no long-lived Tailscale OAuth secret is needed.
 
 Set these **repository secrets**:
 
-- `TAILSCALE_OAUTH_CLIENT_ID` and `TAILSCALE_OAUTH_SECRET`: an OAuth client with `auth_keys` scope and permission to create `tag:github-actions` nodes.
-- `VPS_SSH_PRIVATE_KEY`: the deploy account's private SSH key.
-- `VPS_SSH_KNOWN_HOSTS`: the trusted SSH host-key line for `VPS_TAILNET_HOST`; verify it out of band before saving it.
+- `VPS_SSH_PRIVATE_KEY`: the dedicated Ed25519 key for `deploy`; its public half is managed in the NixOS host config.
+- `VPS_SSH_KNOWN_HOSTS`: trusted SSH host-key line matching `VPS_TAILNET_HOST`.
 
-Allow `tag:github-actions` to reach the VPS over SSH in the tailnet policy. The workflow runs checks and E2E tests first, then on the default branch builds/pushes commit-tagged images to GHCR, joins Tailscale, runs the database migration, and updates the Compose project. The job token is used only for the pull and logged out afterward.
+The app's database password and auth secret belong only in `/srv/apps/zero-to-fullstack/.env` on the VPS, never in GitHub variables/secrets or this repository. The workflow runs checks first, then builds/pushes commit-tagged images to GHCR, joins Tailscale, migrates PostgreSQL, and updates Compose.
