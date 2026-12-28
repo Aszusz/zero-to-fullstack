@@ -8,7 +8,8 @@
     "dev:test": "vp dev --bypass-lock",
     "build": "vp check --no-fmt --no-lint && vp build",
     "check": "vp check",
-    "preview": "vp preview"
+    "preview": "bun .output/server/index.mjs",
+    "start": "bun .output/server/index.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^6.0.0",
@@ -17,6 +18,7 @@
     "@orpc/tanstack-query": "^1.17.4",
     "@tanstack/react-query": "^5",
     "@tanstack/react-router": "^1.172.1",
+    "@tanstack/react-start": "^1.170.3",
     "@zero-to-fullstack/contracts": "workspace:*",
     "better-auth": "^1.7.32",
     "clsx": "^2.1.1",
@@ -26,12 +28,12 @@
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
-    "@tanstack/router-plugin": "^1.170.3",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "dotenv": "^16.6.1",
+    "nitro": "^3.0.26122300",
     "tailwindcss": "^4.3.5",
     "typescript": "~7.1.2",
     "vite": "npm:@voidzero-dev/vite-plus-core@8.4.5000",

@@ -12,9 +12,6 @@ FROM dependencies AS source
 COPY . .
 
 FROM source AS web-build
-ARG VITE_SERVER_URL
-ENV VITE_SERVER_URL=${VITE_SERVER_URL}
-RUN test -n "$VITE_SERVER_URL" || (echo "VITE_SERVER_URL is required" >&2 && exit 1)
 RUN bun run build
 
 FROM oven/bun:1.5.0-alpine AS api
@@ -26,7 +23,13 @@ USER app
 EXPOSE 3000
 CMD ["bun", "run", "--filter", "@zero-to-fullstack/server", "start"]
 
-FROM nginxinc/nginx-unprivileged:stable-alpine AS web
-COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf
-COPY --from=web-build /app/apps/web/dist /usr/share/nginx/html
+FROM oven/bun:1.5.0-alpine AS web
+WORKDIR /app
+RUN addgroup -S app && adduser -S -G app app
+COPY --from=web-build --chown=app:app /app/apps/web/.output /app/apps/web/.output
+ENV NODE_ENV=production
+ENV HOST=0.0.0.0
+ENV PORT=8080
+USER app
 EXPOSE 8080
+CMD ["bun", "/app/apps/web/.output/server/index.mjs"]

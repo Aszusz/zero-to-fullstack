@@ -8,163 +8,294 @@
 // You should NOT make any changes in this file as it will be overwritten.
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
-import { Route as rootRouteImport } from "./routes/__root";
-import { Route as IndexRouteImport } from "./routes/index";
-import { Route as ProtectedRouteRouteImport } from "./routes/_protected/route";
-import { Route as PublicRouteRouteImport } from "./routes/_public/route";
-import { Route as ProtectedTodosRouteImport } from "./routes/_protected/todos";
-import { Route as PublicLoginRouteImport } from "./routes/_public/login";
-import { Route as PublicSignupRouteImport } from "./routes/_public/signup";
+import { Route as rootRouteImport } from './routes/__root'
+import { Route as IndexRouteImport } from './routes/index'
+import { Route as ProtectedRouteRouteImport } from './routes/_protected/route'
+import { Route as PublicRouteRouteImport } from './routes/_public/route'
+import { Route as ProtectedTodosRouteImport } from './routes/_protected/todos'
+import { Route as PublicLoginRouteImport } from './routes/_public/login'
+import { Route as PublicSignupRouteImport } from './routes/_public/signup'
+import { Route as ApiAuthRouteImport } from './routes/api/auth'
+import { Route as HealthLiveRouteImport } from './routes/health/live'
+import { Route as HealthReadyRouteImport } from './routes/health/ready'
+import { Route as RpcSplatRouteImport } from './routes/rpc/$'
+import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 
 const IndexRoute = IndexRouteImport.update({
-  id: "/",
-  path: "/",
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
-} as any);
+} as any)
 const ProtectedRouteRoute = ProtectedRouteRouteImport.update({
-  id: "/_protected",
+  id: '/_protected',
   getParentRoute: () => rootRouteImport,
-} as any);
+} as any)
 const PublicRouteRoute = PublicRouteRouteImport.update({
-  id: "/_public",
+  id: '/_public',
   getParentRoute: () => rootRouteImport,
-} as any);
+} as any)
 const ProtectedTodosRoute = ProtectedTodosRouteImport.update({
-  id: "/todos",
-  path: "/todos",
+  id: '/todos',
+  path: '/todos',
   getParentRoute: () => ProtectedRouteRoute,
-} as any);
+} as any)
 const PublicLoginRoute = PublicLoginRouteImport.update({
-  id: "/login",
-  path: "/login",
+  id: '/login',
+  path: '/login',
   getParentRoute: () => PublicRouteRoute,
-} as any);
+} as any)
 const PublicSignupRoute = PublicSignupRouteImport.update({
-  id: "/signup",
-  path: "/signup",
+  id: '/signup',
+  path: '/signup',
   getParentRoute: () => PublicRouteRoute,
-} as any);
+} as any)
+const ApiAuthRoute = ApiAuthRouteImport.update({
+  id: '/api/auth',
+  path: '/api/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HealthLiveRoute = HealthLiveRouteImport.update({
+  id: '/health/live',
+  path: '/health/live',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HealthReadyRoute = HealthReadyRouteImport.update({
+  id: '/health/ready',
+  path: '/health/ready',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RpcSplatRoute = RpcSplatRouteImport.update({
+  id: '/rpc/$',
+  path: '/rpc/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
+  id: '/$',
+  path: '/$',
+  getParentRoute: () => ApiAuthRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
-  "/": typeof IndexRoute;
-  "/todos": typeof ProtectedTodosRoute;
-  "/login": typeof PublicLoginRoute;
-  "/signup": typeof PublicSignupRoute;
+  '/': typeof IndexRoute
+  '/todos': typeof ProtectedTodosRoute
+  '/login': typeof PublicLoginRoute
+  '/signup': typeof PublicSignupRoute
+  '/api/auth': typeof ApiAuthRouteWithChildren
+  '/health/live': typeof HealthLiveRoute
+  '/health/ready': typeof HealthReadyRoute
+  '/rpc/$': typeof RpcSplatRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRoutesByTo {
-  "/": typeof IndexRoute;
-  "/todos": typeof ProtectedTodosRoute;
-  "/login": typeof PublicLoginRoute;
-  "/signup": typeof PublicSignupRoute;
+  '/': typeof IndexRoute
+  '/todos': typeof ProtectedTodosRoute
+  '/login': typeof PublicLoginRoute
+  '/signup': typeof PublicSignupRoute
+  '/api/auth': typeof ApiAuthRouteWithChildren
+  '/health/live': typeof HealthLiveRoute
+  '/health/ready': typeof HealthReadyRoute
+  '/rpc/$': typeof RpcSplatRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRoutesById {
-  __root__: typeof rootRouteImport;
-  "/": typeof IndexRoute;
-  "/_protected": typeof ProtectedRouteRouteWithChildren;
-  "/_public": typeof PublicRouteRouteWithChildren;
-  "/_protected/todos": typeof ProtectedTodosRoute;
-  "/_public/login": typeof PublicLoginRoute;
-  "/_public/signup": typeof PublicSignupRoute;
+  __root__: typeof rootRouteImport
+  '/': typeof IndexRoute
+  '/_protected': typeof ProtectedRouteRouteWithChildren
+  '/_public': typeof PublicRouteRouteWithChildren
+  '/_protected/todos': typeof ProtectedTodosRoute
+  '/_public/login': typeof PublicLoginRoute
+  '/_public/signup': typeof PublicSignupRoute
+  '/api/auth': typeof ApiAuthRouteWithChildren
+  '/health/live': typeof HealthLiveRoute
+  '/health/ready': typeof HealthReadyRoute
+  '/rpc/$': typeof RpcSplatRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRouteTypes {
-  fileRoutesByFullPath: FileRoutesByFullPath;
-  fullPaths: "/" | "/todos" | "/login" | "/signup";
-  fileRoutesByTo: FileRoutesByTo;
-  to: "/" | "/todos" | "/login" | "/signup";
+  fileRoutesByFullPath: FileRoutesByFullPath
+  fullPaths:
+    | '/'
+    | '/todos'
+    | '/login'
+    | '/signup'
+    | '/api/auth'
+    | '/health/live'
+    | '/health/ready'
+    | '/rpc/$'
+    | '/api/auth/$'
+  fileRoutesByTo: FileRoutesByTo
+  to:
+    | '/'
+    | '/todos'
+    | '/login'
+    | '/signup'
+    | '/api/auth'
+    | '/health/live'
+    | '/health/ready'
+    | '/rpc/$'
+    | '/api/auth/$'
   id:
-    | "__root__"
-    | "/"
-    | "/_protected"
-    | "/_public"
-    | "/_protected/todos"
-    | "/_public/login"
-    | "/_public/signup";
-  fileRoutesById: FileRoutesById;
+    | '__root__'
+    | '/'
+    | '/_protected'
+    | '/_public'
+    | '/_protected/todos'
+    | '/_public/login'
+    | '/_public/signup'
+    | '/api/auth'
+    | '/health/live'
+    | '/health/ready'
+    | '/rpc/$'
+    | '/api/auth/$'
+  fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute;
-  ProtectedRouteRoute: typeof ProtectedRouteRouteWithChildren;
-  PublicRouteRoute: typeof PublicRouteRouteWithChildren;
+  IndexRoute: typeof IndexRoute
+  ProtectedRouteRoute: typeof ProtectedRouteRouteWithChildren
+  PublicRouteRoute: typeof PublicRouteRouteWithChildren
+  ApiAuthRoute: typeof ApiAuthRouteWithChildren
+  HealthLiveRoute: typeof HealthLiveRoute
+  HealthReadyRoute: typeof HealthReadyRoute
+  RpcSplatRoute: typeof RpcSplatRoute
 }
 
-declare module "@tanstack/react-router" {
+declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    "/": {
-      id: "/";
-      path: "/";
-      fullPath: "/";
-      preLoaderRoute: typeof IndexRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
-    "/_protected": {
-      id: "/_protected";
-      path: "";
-      fullPath: "/";
-      preLoaderRoute: typeof ProtectedRouteRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
-    "/_public": {
-      id: "/_public";
-      path: "";
-      fullPath: "/";
-      preLoaderRoute: typeof PublicRouteRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
-    "/_protected/todos": {
-      id: "/_protected/todos";
-      path: "/todos";
-      fullPath: "/todos";
-      preLoaderRoute: typeof ProtectedTodosRouteImport;
-      parentRoute: typeof ProtectedRouteRoute;
-    };
-    "/_public/login": {
-      id: "/_public/login";
-      path: "/login";
-      fullPath: "/login";
-      preLoaderRoute: typeof PublicLoginRouteImport;
-      parentRoute: typeof PublicRouteRoute;
-    };
-    "/_public/signup": {
-      id: "/_public/signup";
-      path: "/signup";
-      fullPath: "/signup";
-      preLoaderRoute: typeof PublicSignupRouteImport;
-      parentRoute: typeof PublicRouteRoute;
-    };
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_protected': {
+      id: '/_protected'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof ProtectedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_public': {
+      id: '/_public'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof PublicRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_protected/todos': {
+      id: '/_protected/todos'
+      path: '/todos'
+      fullPath: '/todos'
+      preLoaderRoute: typeof ProtectedTodosRouteImport
+      parentRoute: typeof ProtectedRouteRoute
+    }
+    '/_public/login': {
+      id: '/_public/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof PublicLoginRouteImport
+      parentRoute: typeof PublicRouteRoute
+    }
+    '/_public/signup': {
+      id: '/_public/signup'
+      path: '/signup'
+      fullPath: '/signup'
+      preLoaderRoute: typeof PublicSignupRouteImport
+      parentRoute: typeof PublicRouteRoute
+    }
+    '/api/auth': {
+      id: '/api/auth'
+      path: '/api/auth'
+      fullPath: '/api/auth'
+      preLoaderRoute: typeof ApiAuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/health/live': {
+      id: '/health/live'
+      path: '/health/live'
+      fullPath: '/health/live'
+      preLoaderRoute: typeof HealthLiveRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/health/ready': {
+      id: '/health/ready'
+      path: '/health/ready'
+      fullPath: '/health/ready'
+      preLoaderRoute: typeof HealthReadyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/rpc/$': {
+      id: '/rpc/$'
+      path: '/rpc/$'
+      fullPath: '/rpc/$'
+      preLoaderRoute: typeof RpcSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/auth/$': {
+      id: '/api/auth/$'
+      path: '/$'
+      fullPath: '/api/auth/$'
+      preLoaderRoute: typeof ApiAuthSplatRouteImport
+      parentRoute: typeof ApiAuthRoute
+    }
   }
 }
 
 interface ProtectedRouteRouteChildren {
-  ProtectedTodosRoute: typeof ProtectedTodosRoute;
+  ProtectedTodosRoute: typeof ProtectedTodosRoute
 }
 
 const ProtectedRouteRouteChildren: ProtectedRouteRouteChildren = {
   ProtectedTodosRoute: ProtectedTodosRoute,
-};
+}
 
 const ProtectedRouteRouteWithChildren = ProtectedRouteRoute._addFileChildren(
   ProtectedRouteRouteChildren,
-);
+)
 
 interface PublicRouteRouteChildren {
-  PublicLoginRoute: typeof PublicLoginRoute;
-  PublicSignupRoute: typeof PublicSignupRoute;
+  PublicLoginRoute: typeof PublicLoginRoute
+  PublicSignupRoute: typeof PublicSignupRoute
 }
 
 const PublicRouteRouteChildren: PublicRouteRouteChildren = {
   PublicLoginRoute: PublicLoginRoute,
   PublicSignupRoute: PublicSignupRoute,
-};
+}
 
 const PublicRouteRouteWithChildren = PublicRouteRoute._addFileChildren(
   PublicRouteRouteChildren,
-);
+)
+
+interface ApiAuthRouteChildren {
+  ApiAuthSplatRoute: typeof ApiAuthSplatRoute
+}
+
+const ApiAuthRouteChildren: ApiAuthRouteChildren = {
+  ApiAuthSplatRoute: ApiAuthSplatRoute,
+}
+
+const ApiAuthRouteWithChildren =
+  ApiAuthRoute._addFileChildren(ApiAuthRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ProtectedRouteRoute: ProtectedRouteRouteWithChildren,
   PublicRouteRoute: PublicRouteRouteWithChildren,
-};
+  ApiAuthRoute: ApiAuthRouteWithChildren,
+  HealthLiveRoute: HealthLiveRoute,
+  HealthReadyRoute: HealthReadyRoute,
+  RpcSplatRoute: RpcSplatRoute,
+}
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
-  ._addFileTypes<FileRouteTypes>();
+  ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { createStart } from '@tanstack/react-start'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+  }
+}

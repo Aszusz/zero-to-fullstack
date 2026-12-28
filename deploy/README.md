@@ -1,6 +1,6 @@
 # VPS deployment (NixOS)
 
-The app is packaged as two OCI images: a Bun API and an Nginx static frontend. The frontend proxies `/api/auth`, `/rpc`, and health checks to the API, so the browser uses one public origin. `compose.prod.yml` keeps the PostgreSQL service private and publishes only the frontend on a loopback port for the host reverse proxy.
+The app is packaged as two OCI images: a Bun Hono API and a Bun-hosted TanStack Start app with server-side rendering. The Start server proxies `/api/auth`, `/rpc`, and readiness checks to the API, so the browser uses one public origin while the API remains private. `compose.prod.yml` keeps PostgreSQL private and publishes only the Start server on a loopback port for the host reverse proxy.
 
 ## VPS layout
 

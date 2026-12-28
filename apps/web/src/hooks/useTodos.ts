@@ -19,12 +19,23 @@ type UseTodosResult = {
   retry: () => void;
 };
 
-export function useTodos(filter: Filter, setFilter: (filter: Filter) => void): UseTodosResult {
+export function useTodos(
+  filter: Filter,
+  setFilter: (filter: Filter) => void,
+  initialTasks: Todo[],
+  userId: string,
+): UseTodosResult {
   const queryClient = useQueryClient();
-  const todosQuery = useQuery(orpc.todos.list.queryOptions({ input: {} }));
+  const userTodosKey = [...orpc.todos.list.key(), userId];
+  const todosQuery = useQuery({
+    ...orpc.todos.list.queryOptions({ input: {} }),
+    queryKey: userTodosKey,
+    initialData: initialTasks,
+    staleTime: 30_000,
+  });
 
   function invalidateTodos() {
-    return queryClient.invalidateQueries({ queryKey: orpc.todos.list.key() });
+    return queryClient.invalidateQueries({ queryKey: userTodosKey });
   }
 
   const createTodo = useMutation(orpc.todos.create.mutationOptions({ onSuccess: invalidateTodos }));

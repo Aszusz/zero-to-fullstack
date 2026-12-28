@@ -6,7 +6,7 @@ The included todo feature is only a demo. Use it to learn the framework setup an
 
 ## Stack
 
-- **Web:** React, TanStack Router, TanStack Query, Vite Plus, and Tailwind CSS
+- **Web:** React, TanStack Start (SSR), TanStack Query, Vite Plus, and Tailwind CSS
 - **Server:** Bun, Hono, oRPC, and Better Auth
 - **Data:** PostgreSQL and Drizzle ORM
 - **Workspace:** Bun workspaces with shared contracts and database packages
@@ -93,7 +93,7 @@ After changing the Drizzle schema, run `bun run db:generate`, review the generat
 
 ## Deployment
 
-`Dockerfile` builds separate API and web images. `compose.prod.yml` runs them with a private PostgreSQL container and binds the web listener to loopback for a host reverse proxy. The GitHub Actions workflow deploys commit-tagged images to a VPS over Tailscale after checks and browser tests pass. See [`deploy/README.md`](deploy/README.md) for NixOS/Caddy setup, per-app configuration, and the required GitHub variables and secrets.
+`Dockerfile` builds separate API and TanStack Start web-server images. The Start app renders routes on the server and proxies browser API requests to the unchanged Hono service. `compose.prod.yml` runs both with a private PostgreSQL container and binds the web listener to loopback for a host reverse proxy. The GitHub Actions workflow deploys commit-tagged images to a VPS over Tailscale after checks and browser tests pass. See [`deploy/README.md`](deploy/README.md) for NixOS/Caddy setup, per-app configuration, and the required GitHub variables and secrets.
 
 ## Browser scenarios
 

@@ -47,7 +47,7 @@ export default defineConfig({
       WEB_PORT: testWebPort,
       BETTER_AUTH_URL: testApiOrigin,
       WEB_ORIGIN: testWebOrigin,
-      VITE_SERVER_URL: testApiOrigin,
+      API_INTERNAL_URL: testApiOrigin,
     },
     reuseExistingServer: false,
     timeout: 120_000,

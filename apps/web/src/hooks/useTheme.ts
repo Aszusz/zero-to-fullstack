@@ -1,25 +1,59 @@
-import { useEffect } from "react";
-import { useLocalStorage, type LocalStorageOptions } from "./useLocalStorage";
+import { useEffect, useSyncExternalStore } from "react";
 
 export type ThemePreference = "light" | "dark" | "system";
 
 const THEME_STORAGE_KEY = "zero-to-fullstack-theme";
-const themeStorageOptions: LocalStorageOptions<string> = {
-  deserialize: (value) => value,
-  serialize: (value) => value,
-};
+const themeListeners = new Set<() => void>();
+let currentTheme: ThemePreference | undefined;
 
-function isThemePreference(value: string): value is ThemePreference {
+function isThemePreference(value: string | null): value is ThemePreference {
   return value === "light" || value === "dark" || value === "system";
 }
 
+function readThemePreference(): ThemePreference {
+  try {
+    const storedTheme = window.localStorage.getItem(THEME_STORAGE_KEY);
+    return isThemePreference(storedTheme) ? storedTheme : "system";
+  } catch {
+    return "system";
+  }
+}
+
+function getThemeSnapshot(): ThemePreference {
+  currentTheme ??= readThemePreference();
+  return currentTheme;
+}
+
+function getServerThemeSnapshot(): ThemePreference {
+  return "system";
+}
+
+function subscribeToTheme(listener: () => void) {
+  themeListeners.add(listener);
+  const handleStorage = () => {
+    currentTheme = undefined;
+    listener();
+  };
+  window.addEventListener("storage", handleStorage);
+
+  return () => {
+    themeListeners.delete(listener);
+    window.removeEventListener("storage", handleStorage);
+  };
+}
+
+function setThemePreference(nextTheme: ThemePreference) {
+  currentTheme = nextTheme;
+  try {
+    window.localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
+  } catch {
+    // Keep the in-memory preference when storage is unavailable.
+  }
+  for (const listener of themeListeners) listener();
+}
+
 export function useTheme() {
-  const [storedTheme, setStoredTheme] = useLocalStorage(
-    THEME_STORAGE_KEY,
-    "system",
-    themeStorageOptions,
-  );
-  const theme = isThemePreference(storedTheme) ? storedTheme : "system";
+  const theme = useSyncExternalStore(subscribeToTheme, getThemeSnapshot, getServerThemeSnapshot);
 
   useEffect(() => {
     const colorScheme = window.matchMedia("(prefers-color-scheme: dark)");
@@ -34,9 +68,5 @@ export function useTheme() {
     return () => colorScheme.removeEventListener("change", syncColorScheme);
   }, [theme]);
 
-  function updateTheme(nextTheme: ThemePreference) {
-    setStoredTheme(nextTheme);
-  }
-
-  return { theme, setTheme: updateTheme };
+  return { theme, setTheme: setThemePreference };
 }

@@ -5,6 +5,7 @@ import { ProgressBar } from "../ui/ProgressBar";
 import { SegmentedControl } from "../ui/SegmentedControl";
 import { useTodos } from "../../hooks/useTodos";
 import type { Filter } from "../../hooks/useTodos";
+import type { Todo } from "@zero-to-fullstack/contracts";
 import { TodoForm } from "./TodoForm";
 import { TodoItem } from "./TodoItem";
 
@@ -14,7 +15,7 @@ const filters: { value: Filter; label: string }[] = [
   { value: "done", label: "Done" },
 ];
 
-export function TodosPage() {
+export function TodosPage({ initialTasks, userId }: { initialTasks: Todo[]; userId: string }) {
   const { filter } = useSearch({ from: "/_protected/todos" });
   const navigate = useNavigate({ from: "/todos" });
   const setFilter = (nextFilter: Filter) => {
@@ -33,7 +34,7 @@ export function TodosPage() {
     loadError,
     mutationError,
     retry,
-  } = useTodos(filter, setFilter);
+  } = useTodos(filter, setFilter, initialTasks, userId);
 
   const emptyState = isLoading ? (
     <li className="rounded-box border border-base-300 bg-base-100 px-4 py-7 text-center text-sm text-secondary">

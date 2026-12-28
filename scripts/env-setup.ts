@@ -343,7 +343,7 @@ if (contents === undefined) {
     contents = replaceValue(contents, "TEST_WEB_PORT", String(testWebPort));
     contents = replaceValue(contents, "BETTER_AUTH_URL", `http://localhost:${apiPort}`);
     contents = replaceValue(contents, "WEB_ORIGIN", `http://localhost:${webPort}`);
-    contents = replaceValue(contents, "VITE_SERVER_URL", `http://localhost:${apiPort}`);
+    contents = replaceValue(contents, "API_INTERNAL_URL", `http://localhost:${apiPort}`);
   }
 
   let values = parseEnvFile(contents);
@@ -370,10 +370,14 @@ if (contents === undefined) {
   contents = setIfMissing(contents, "TEST_WEB_PORT", String(testWebPort));
   contents = setIfMissing(contents, "BETTER_AUTH_URL", `http://localhost:${apiPort}`);
   contents = setIfMissing(contents, "WEB_ORIGIN", `http://localhost:${webPort}`);
-  contents = setIfMissing(contents, "VITE_SERVER_URL", `http://localhost:${apiPort}`);
+  contents = setIfMissing(contents, "API_INTERNAL_URL", `http://localhost:${apiPort}`);
   await writeFile(envPath, contents, "utf8");
 }
 
+contents = contents
+  .split(/\r?\n/)
+  .filter((line) => envKey(line) !== "VITE_SERVER_URL")
+  .join("\n");
 contents = canonicalizeEnv(await readFile(examplePath, "utf8"), contents);
 await writeFile(envPath, contents, "utf8");
 await chmod(envPath, 0o600);
@@ -394,7 +398,7 @@ const requiredKeys = [
   "WEB_PORT",
   "TEST_PORT",
   "TEST_WEB_PORT",
-  "VITE_SERVER_URL",
+  "API_INTERNAL_URL",
 ];
 const missingKeys = requiredKeys.filter((key) => !values.get(key)?.trim());
 if (missingKeys.length > 0) {
@@ -410,7 +414,7 @@ if (devUrl.host === testUrl.host && devUrl.pathname === testUrl.pathname) {
   throw new Error("DATABASE_URL and TEST_DATABASE_URL must point to different databases.");
 }
 
-for (const key of ["BETTER_AUTH_URL", "WEB_ORIGIN", "VITE_SERVER_URL"]) {
+for (const key of ["BETTER_AUTH_URL", "WEB_ORIGIN", "API_INTERNAL_URL"]) {
   validateHttpUrl(requiredValue(values, key), key);
 }
 

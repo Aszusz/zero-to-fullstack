@@ -70,7 +70,6 @@ jobs:
           file: Dockerfile
           target: web
           push: false
-          build-args: VITE_SERVER_URL=https://ci.example.invalid
           cache-from: type=gha,scope=web
           cache-to: type=gha,scope=web,mode=max
 
@@ -180,8 +179,6 @@ jobs:
           file: Dockerfile
           target: web
           push: true
-          build-args: |
-            VITE_SERVER_URL=${{ vars.PUBLIC_APP_URL }}
           tags: |
             ${{ steps.image-names.outputs.web }}:${{ github.sha }}
             ${{ steps.image-names.outputs.web }}:latest

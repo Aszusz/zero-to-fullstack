@@ -11,6 +11,7 @@ const accounts = new WeakMap<Page, Account>();
 
 export async function openSignInPage(page: Page) {
   await page.goto("/login");
+  await page.waitForFunction(() => document.documentElement.dataset.appHydrated === "true");
   await expect(page.getByRole("heading", { name: "Welcome back" })).toBeVisible();
 }
 
