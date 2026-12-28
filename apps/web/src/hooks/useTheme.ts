@@ -58,7 +58,9 @@ export function useTheme() {
   useEffect(() => {
     const colorScheme = window.matchMedia("(prefers-color-scheme: dark)");
     const syncColorScheme = () => {
-      const isDark = theme === "dark" || (theme === "system" && colorScheme.matches);
+      // During hydration, the server snapshot is "system"; resolve the browser's saved preference.
+      const preference = getThemeSnapshot();
+      const isDark = preference === "dark" || (preference === "system" && colorScheme.matches);
       document.documentElement.classList.toggle("dark", isDark);
       document.documentElement.style.colorScheme = isDark ? "dark" : "light";
     };

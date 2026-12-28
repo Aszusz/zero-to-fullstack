@@ -14,3 +14,4 @@ Feature: Theme preference
     Given my saved theme preference is dark
     When I open the sign-in page
     Then the dark theme is applied
+    And the saved theme was applied before hydration without a flash

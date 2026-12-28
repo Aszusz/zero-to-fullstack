@@ -5,6 +5,25 @@ import type { QueryClient } from "@tanstack/react-query";
 import { createRootRouteWithContext, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
 import "../index.css";
 
+const themeBootstrapScript = `(() => {
+  let preference = "system";
+  try {
+    const storedPreference = window.localStorage.getItem("zero-to-fullstack-theme");
+    if (storedPreference === "light" || storedPreference === "dark" || storedPreference === "system") {
+      preference = storedPreference;
+    }
+  } catch {
+    // Fall back to the operating system preference when storage is unavailable.
+  }
+
+  const isDark =
+    preference === "dark" ||
+    (preference === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  const root = document.documentElement;
+  root.classList.toggle("dark", isDark);
+  root.style.colorScheme = isDark ? "dark" : "light";
+})();`;
+
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
     meta: [
@@ -13,6 +32,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "Zero to Fullstack" },
     ],
     links: [{ rel: "icon", type: "image/svg+xml", href: "/favicon.svg" }],
+    scripts: [{ children: themeBootstrapScript }],
   }),
   component: RootComponent,
 });
@@ -37,7 +57,7 @@ function RootComponent() {
 // eslint-disable-next-line react/only-export-components
 function RootDocument({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>
