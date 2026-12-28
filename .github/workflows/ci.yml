@@ -248,9 +248,10 @@ jobs:
             printf "%s\n" "trap 'docker logout ghcr.io >/dev/null 2>&1 || true' EXIT"
             printf 'cd %q\n' "$VPS_APP_DIR"
             printf 'export API_IMAGE=%q WEB_IMAGE=%q IMAGE_TAG=%q\n' "$API_IMAGE" "$WEB_IMAGE" "$IMAGE_TAG"
+            # The script is streamed over SSH stdin; Compose must not consume its remaining commands.
             printf '%s\n' \
               'docker compose --env-file .env -f compose.prod.yml pull' \
-              'docker compose --env-file .env -f compose.prod.yml run --rm api bun run db:migrate' \
+              'docker compose --env-file .env -f compose.prod.yml run --rm --interactive=false --no-tty api bun run db:migrate </dev/null' \
               'docker compose --env-file .env -f compose.prod.yml up -d --wait --remove-orphans' \
               'docker compose --env-file .env -f compose.prod.yml ps'
           } | ssh "$target" 'bash -s'
