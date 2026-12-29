@@ -1,0 +1,172 @@
+name: Deploy Compose app
+
+on:
+  workflow_call:
+    inputs:
+      environment_name:
+        description: Deployment target label for logs.
+        required: true
+        type: string
+      image_tag:
+        description: Immutable commit SHA tag already published to GHCR.
+        required: true
+        type: string
+      app_url:
+        required: true
+        type: string
+      app_dir:
+        required: true
+        type: string
+      vps_tailnet_host:
+        required: true
+        type: string
+      deploy_user:
+        required: true
+        type: string
+      tailscale_client_id:
+        required: true
+        type: string
+      tailscale_audience:
+        required: true
+        type: string
+    secrets:
+      VPS_SSH_PRIVATE_KEY:
+        required: true
+      VPS_SSH_KNOWN_HOSTS:
+        required: true
+
+permissions:
+  contents: read
+  packages: read
+  id-token: write
+
+jobs:
+  deploy:
+    name: Deploy ${{ inputs.environment_name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      group: deploy-${{ github.repository }}
+      cancel-in-progress: false
+
+    steps:
+      - name: Validate deployment inputs
+        env:
+          ENVIRONMENT_NAME: ${{ inputs.environment_name }}
+          IMAGE_TAG: ${{ inputs.image_tag }}
+          DEPLOY_PUBLIC_APP_URL: ${{ inputs.app_url }}
+          DEPLOY_APP_DIR: ${{ inputs.app_dir }}
+          VPS_TAILNET_HOST: ${{ inputs.vps_tailnet_host }}
+          VPS_DEPLOY_USER: ${{ inputs.deploy_user }}
+          TAILSCALE_CLIENT_ID: ${{ inputs.tailscale_client_id }}
+          TAILSCALE_AUDIENCE: ${{ inputs.tailscale_audience }}
+          VPS_SSH_PRIVATE_KEY: ${{ secrets.VPS_SSH_PRIVATE_KEY }}
+          VPS_SSH_KNOWN_HOSTS: ${{ secrets.VPS_SSH_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          for name in ENVIRONMENT_NAME IMAGE_TAG DEPLOY_PUBLIC_APP_URL DEPLOY_APP_DIR VPS_TAILNET_HOST VPS_DEPLOY_USER TAILSCALE_CLIENT_ID TAILSCALE_AUDIENCE; do
+            if [[ -z "${!name:-}" ]]; then
+              echo "Missing deployment input: $name" >&2
+              exit 1
+            fi
+          done
+          for name in VPS_SSH_PRIVATE_KEY VPS_SSH_KNOWN_HOSTS; do
+            if [[ -z "${!name:-}" ]]; then
+              echo "Missing GitHub repository secret: $name" >&2
+              exit 1
+            fi
+          done
+          if [[ "$ENVIRONMENT_NAME" != staging && "$ENVIRONMENT_NAME" != production ]]; then
+            echo "ENVIRONMENT_NAME must be staging or production." >&2
+            exit 1
+          fi
+          if [[ ! "$DEPLOY_APP_DIR" =~ ^/[A-Za-z0-9_./-]+$ || "$DEPLOY_APP_DIR" == *".."* ]]; then
+            echo "DEPLOY_APP_DIR must be an absolute path using only letters, numbers, '.', '_', '/', and '-'." >&2
+            exit 1
+          fi
+          node -e '
+            const url = new URL(process.env.DEPLOY_PUBLIC_APP_URL);
+            if (url.protocol !== "https:" || url.origin !== process.env.DEPLOY_PUBLIC_APP_URL) {
+              throw new Error("The deployment URL must be an HTTPS origin without a trailing slash or path");
+            }
+          '
+
+      - name: Check out release files
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.image_tag }}
+
+      - name: Derive GHCR image names
+        id: image-names
+        env:
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          repository="${REPOSITORY,,}"
+          echo "api=ghcr.io/${repository}-api" >> "$GITHUB_OUTPUT"
+          echo "web=ghcr.io/${repository}-web" >> "$GITHUB_OUTPUT"
+
+      - name: Join Tailscale
+        uses: tailscale/github-action@v4
+        with:
+          oauth-client-id: ${{ inputs.tailscale_client_id }}
+          audience: ${{ inputs.tailscale_audience }}
+          tags: tag:github-actions
+
+      - name: Configure SSH
+        env:
+          VPS_SSH_PRIVATE_KEY: ${{ secrets.VPS_SSH_PRIVATE_KEY }}
+          VPS_SSH_KNOWN_HOSTS: ${{ secrets.VPS_SSH_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$VPS_SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
+          printf '%s\n' "$VPS_SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/id_ed25519 ~/.ssh/known_hosts
+
+      - name: Copy Compose files to VPS
+        env:
+          VPS_TAILNET_HOST: ${{ inputs.vps_tailnet_host }}
+          VPS_DEPLOY_USER: ${{ inputs.deploy_user }}
+          DEPLOY_APP_DIR: ${{ inputs.app_dir }}
+        run: |
+          set -euo pipefail
+          target="$VPS_DEPLOY_USER@$VPS_TAILNET_HOST"
+          ssh "$target" mkdir -p "$DEPLOY_APP_DIR"
+          scp compose.prod.yml deploy/compose-rollout.sh "$target:$DEPLOY_APP_DIR/"
+
+      - name: Log in to GHCR from VPS
+        env:
+          GHCR_TOKEN: ${{ github.token }}
+          GHCR_USERNAME: ${{ github.actor }}
+          VPS_TAILNET_HOST: ${{ inputs.vps_tailnet_host }}
+          VPS_DEPLOY_USER: ${{ inputs.deploy_user }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$GHCR_TOKEN" | ssh "$VPS_DEPLOY_USER@$VPS_TAILNET_HOST" \
+            docker login ghcr.io --username "$GHCR_USERNAME" --password-stdin
+
+      - name: Migrate and restart ${{ inputs.environment_name }}
+        env:
+          API_IMAGE: ${{ steps.image-names.outputs.api }}
+          WEB_IMAGE: ${{ steps.image-names.outputs.web }}
+          IMAGE_TAG: ${{ inputs.image_tag }}
+          VPS_TAILNET_HOST: ${{ inputs.vps_tailnet_host }}
+          VPS_DEPLOY_USER: ${{ inputs.deploy_user }}
+          DEPLOY_APP_DIR: ${{ inputs.app_dir }}
+        run: |
+          set -euo pipefail
+          target="$VPS_DEPLOY_USER@$VPS_TAILNET_HOST"
+          {
+            printf '%s\n' 'set -euo pipefail'
+            printf 'cd %q\n' "$DEPLOY_APP_DIR"
+            printf 'export API_IMAGE=%q WEB_IMAGE=%q IMAGE_TAG=%q\n' "$API_IMAGE" "$WEB_IMAGE" "$IMAGE_TAG"
+            printf '%s\n' 'exec bash ./compose-rollout.sh'
+          } | ssh "$target" 'bash -s'
+
+      - name: Smoke test deployed web app
+        env:
+          DEPLOY_PUBLIC_APP_URL: ${{ inputs.app_url }}
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --retry 12 --retry-all-errors --retry-delay 5 --max-time 10 \
+            --output /dev/null "$DEPLOY_PUBLIC_APP_URL/login"

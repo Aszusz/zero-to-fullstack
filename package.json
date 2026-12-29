@@ -16,6 +16,8 @@
     "lint": "vp lint",
     "preview": "vp preview",
     "test:e2e": "bun run scripts/test-database.ts e2e",
+    "test:migration-rollback": "bun run --filter @zero-to-fullstack/db db:test-migration-rollback",
+    "test:deployment-gate": "bash deploy/test-compose-rollout.sh",
     "db:push:test": "bun run scripts/test-database.ts push",
     "push": "bun run db:push",
     "db:push": "bun run --filter @zero-to-fullstack/db db:push",

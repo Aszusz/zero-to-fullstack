@@ -93,7 +93,7 @@ After changing the Drizzle schema, run `bun run db:generate`, review the generat
 
 ## Deployment
 
-`Dockerfile` builds separate API and TanStack Start web-server images. The Start app renders routes on the server and proxies browser API requests to the unchanged Hono service. `compose.prod.yml` runs both with a private PostgreSQL container and binds the web listener to loopback for a host reverse proxy. The GitHub Actions workflow deploys commit-tagged images to a VPS over Tailscale after checks and browser tests pass. See [`deploy/README.md`](deploy/README.md) for NixOS/Caddy setup, per-app configuration, and the required GitHub variables and secrets.
+`Dockerfile` builds separate API and TanStack Start web-server images. The Start app renders routes on the server and proxies browser API requests to the unchanged Hono service. `compose.prod.yml` runs both with a private PostgreSQL container and binds the web listener to loopback for a host reverse proxy. GitHub Actions deploys pushes to `main` to staging and deploys `v*` release tags to production, using the same commit-tagged images. Docker Compose remains the app's production stack definition; the workflow handles CI and release ordering. See [`deploy/README.md`](deploy/README.md) for the staging/production flow, NixOS/Caddy setup, and required GitHub variables and secrets.
 
 ## Browser scenarios
 

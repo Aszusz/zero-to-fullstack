@@ -1,0 +1,60 @@
+name: Production
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  verify-staging:
+    name: Verify the release was staged
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: read
+
+    steps:
+      - name: Check out repository history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Verify release commit has a successful staging deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin main:refs/remotes/origin/main
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" refs/remotes/origin/main; then
+            echo "Production tags must point to a commit on main." >&2
+            exit 1
+          fi
+          runs="$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/staging.yml/runs?branch=main&head_sha=${GITHUB_SHA}&per_page=100")"
+          successful_runs="$(jq '[.workflow_runs[] | select(.event == "push" or .event == "workflow_dispatch") | select(.conclusion == "success")] | length' <<< "$runs")"
+          if [[ "$successful_runs" == 0 ]]; then
+            echo "This commit has no successful staging workflow, including its public HTTP smoke test. Wait for staging validation before releasing." >&2
+            exit 1
+          fi
+
+  deploy:
+    needs: verify-staging
+    uses: ./.github/workflows/deploy.yml
+    permissions:
+      contents: read
+      packages: read
+      id-token: write
+    with:
+      environment_name: production
+      image_tag: ${{ github.sha }}
+      app_url: ${{ vars.PUBLIC_APP_URL }}
+      app_dir: ${{ vars.VPS_APP_DIR }}
+      vps_tailnet_host: ${{ vars.VPS_TAILNET_HOST }}
+      deploy_user: ${{ vars.VPS_DEPLOY_USER }}
+      tailscale_client_id: ${{ vars.TAILSCALE_RELEASE_OIDC_CLIENT_ID }}
+      tailscale_audience: ${{ vars.TAILSCALE_RELEASE_OIDC_AUDIENCE }}
+    secrets:
+      VPS_SSH_PRIVATE_KEY: ${{ secrets.VPS_SSH_PRIVATE_KEY }}
+      VPS_SSH_KNOWN_HOSTS: ${{ secrets.VPS_SSH_KNOWN_HOSTS }}

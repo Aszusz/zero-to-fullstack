@@ -11,6 +11,7 @@
     "db:push": "bun run src/ensure-database.ts && drizzle-kit push --config=drizzle.config.ts",
     "db:generate": "drizzle-kit generate --config=drizzle.config.ts",
     "db:migrate": "bun run src/ensure-database.ts && drizzle-kit migrate --config=drizzle.config.ts",
+    "db:test-migration-rollback": "bun run scripts/test-migration-rollback.ts",
     "db:studio": "drizzle-kit studio --config=drizzle.config.ts",
     "db:drop": "bun run src/drop.ts"
   },
